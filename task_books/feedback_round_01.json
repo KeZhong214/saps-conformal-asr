@@ -1,0 +1,146 @@
+{
+  "round": 1,
+  "audit_revision": "round_01.1",
+  "task_book": "task_books/round_01_reproduction.md",
+  "addendum": "task_books/round_01_addendum_audit_fix.md",
+  "executor_model": "Gemini Helium (High)",
+  "status": "completed",
+  "environment": {
+    "python": "3.14.4",
+    "torch": "2.11.0+cu128",
+    "device": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "artifacts_produced": [
+    "src/data/vision_loader.py",
+    "src/conformal/scores.py",
+    "src/conformal/predictor.py",
+    "src/evaluation/metrics.py",
+    "src/experiments/run_round1_repro.py",
+    "src/visualization/plot_round1.py",
+    "tests/test_conformal.py",
+    "results/raw_runs/split_integrity_check.json",
+    "results/raw_runs/round1_per_seed.csv",
+    "results/tables/backbone_calibration_stats.csv",
+    "results/tables/repro_cifar_main_summary.csv",
+    "results/tables/repro_cifar_alpha_sweep.csv",
+    "results/figures/fig1_miscalibration_motivation.png",
+    "results/figures/fig1_miscalibration_motivation.pdf",
+    "results/figures/fig2_repro_saps_main.png",
+    "results/figures/fig2_repro_saps_main.pdf"
+  ],
+  "key_metrics": {
+    "all_splits_pairwise_disjoint": true,
+    "all_backbones_from_torch_hub": true,
+    "backbone_top1_acc_range_cifar100": [
+      0.7262,
+      0.775
+    ],
+    "backbone_top1_acc_range_cifar10": [
+      0.9405,
+      0.9527
+    ],
+    "backbone_ece_range_cifar100": [
+      0.0558,
+      0.1888
+    ],
+    "all_sweep_coverage_within_bounds": true,
+    "coverage_minus_target_range": [
+      -0.00626,
+      0.00242
+    ],
+    "escv_definition": "non-empty exact-size strata j >= 1 with |J_j| >= 30 (exclude_empty=True default, Huang et al. ICML 2024 Sec. 4.1); escv_including_empty preserved for audit",
+    "cifar100_alpha_010_summary": {
+      "LAC": {
+        "coverage_mean_across_models": 0.89834,
+        "apss_mean_across_models": 2.70736,
+        "escv_mean_across_models": 0.174276,
+        "escv_weighted_mean_across_models": 0.023764,
+        "escv_including_empty_mean_across_models": 0.174276,
+        "sscv_mean_across_models": 0.133047,
+        "empty_rate_mean_across_models": 0.0
+      },
+      "APS": {
+        "coverage_mean_across_models": 0.898175,
+        "apss_mean_across_models": 6.180785,
+        "escv_mean_across_models": 0.092797,
+        "escv_weighted_mean_across_models": 0.010687,
+        "escv_including_empty_mean_across_models": 0.588563,
+        "sscv_mean_across_models": 0.052032,
+        "empty_rate_mean_across_models": 0.0169
+      },
+      "RAPS": {
+        "coverage_mean_across_models": 0.899315,
+        "apss_mean_across_models": 2.74786,
+        "escv_mean_across_models": 0.255317,
+        "escv_weighted_mean_across_models": 0.028852,
+        "escv_including_empty_mean_across_models": 0.289225,
+        "sscv_mean_across_models": 0.208821,
+        "empty_rate_mean_across_models": 0.001715
+      },
+      "SAPS": {
+        "coverage_mean_across_models": 0.89959,
+        "apss_mean_across_models": 2.904905,
+        "escv_mean_across_models": 0.223326,
+        "escv_weighted_mean_across_models": 0.026536,
+        "escv_including_empty_mean_across_models": 0.260992,
+        "sscv_mean_across_models": 0.158261,
+        "empty_rate_mean_across_models": 0.00052
+      }
+    },
+    "cifar10_alpha_010_summary": {
+      "LAC": {
+        "coverage_mean_across_models": 0.898905,
+        "apss_mean_across_models": 0.923005,
+        "escv_mean_across_models": 0.0,
+        "escv_weighted_mean_across_models": 0.0,
+        "escv_including_empty_mean_across_models": 0.9,
+        "sscv_mean_across_models": 0.0036,
+        "empty_rate_mean_across_models": 0.076995
+      },
+      "APS": {
+        "coverage_mean_across_models": 0.9003,
+        "apss_mean_across_models": 0.99427,
+        "escv_mean_across_models": 0.049314,
+        "escv_weighted_mean_across_models": 0.001096,
+        "escv_including_empty_mean_across_models": 0.9,
+        "sscv_mean_across_models": 0.032292,
+        "empty_rate_mean_across_models": 0.06029
+      },
+      "RAPS": {
+        "coverage_mean_across_models": 0.89972,
+        "apss_mean_across_models": 0.97218,
+        "escv_mean_across_models": 0.081849,
+        "escv_weighted_mean_across_models": 0.002115,
+        "escv_including_empty_mean_across_models": 0.9,
+        "sscv_mean_across_models": 0.083954,
+        "empty_rate_mean_across_models": 0.05364
+      },
+      "SAPS": {
+        "coverage_mean_across_models": 0.899615,
+        "apss_mean_across_models": 0.970635,
+        "escv_mean_across_models": 0.085752,
+        "escv_weighted_mean_across_models": 0.002072,
+        "escv_including_empty_mean_across_models": 0.9,
+        "sscv_mean_across_models": 0.085511,
+        "empty_rate_mean_across_models": 0.053435
+      }
+    },
+    "saps_vs_aps_cifar100_alpha010_apss_reduction": 0.53,
+    "saps_vs_aps_cifar100_alpha010_empty_rate_reduction": 0.9692,
+    "saps_vs_raps_cifar100_alpha010_escv_reduction": 0.1253,
+    "cifar10_alpha_010_escv_range": [
+      0.0,
+      0.115618
+    ]
+  },
+  "unit_test_summary": {
+    "passed": 14,
+    "failed": 0
+  },
+  "anomalies_or_notes": [
+    "Round 01.1 [B1] resolved: escv(..., exclude_empty=True) now restricts exact-size strata to j >= 1 per Huang et al. (ICML 2024, Section 4.1) while keeping build_prediction_sets allow_zero_sets=True, empty_rate, and auxiliary escv_including_empty intact.",
+    "After excluding j=0, CIFAR-10 @ alpha=0.10 ESCV is no longer saturated at 0.9000 (now spans the genuine non-empty range reported in key_metrics.cifar10_alpha_010_escv_range).",
+    "Scientific observation on CIFAR-100 @ alpha=0.10 (non-empty ESCV): APS attains the lowest ESCV (mean 0.0928) at the cost of severely bloated sets (APSS=6.181, up to 11.246 on RepVGG-A2) and higher empty_rate (1.69%); SAPS slashes APSS by -53.0% (6.181 -> 2.905) and empty_rate by -96.9% (1.69% -> 0.05%), AND improves non-empty ESCV over RAPS by -12.5% (0.2553 -> 0.2233, winning on 3/4 backbones).",
+    "Figure polish complete: Fig 1(a) ylim set to (-0.03, 1.03) so VGG-16-BN markers at y=0.0 are completely unclipped; Fig 2(b) ylim dynamically scaled to max(0.35, max(escv_mean+escv_std)*1.28) with crisp label spacing."
+  ]
+}

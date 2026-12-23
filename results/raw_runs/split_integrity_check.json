@@ -1,0 +1,141 @@
+{
+  "n_seeds": 10,
+  "expected_sizes": {
+    "tune": 1000,
+    "cal": 4000,
+    "test": 5000
+  },
+  "all_splits_pairwise_disjoint": true,
+  "per_seed": {
+    "42": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "43": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "44": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "45": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "46": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "47": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "48": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "49": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "50": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    },
+    "51": {
+      "sizes": {
+        "tune": 1000,
+        "cal": 4000,
+        "test": 5000
+      },
+      "overlap_tune_cal": 0,
+      "overlap_tune_test": 0,
+      "overlap_cal_test": 0,
+      "all_indices_unique": true,
+      "size_matches_expected": true,
+      "pairwise_disjoint": true
+    }
+  }
+}

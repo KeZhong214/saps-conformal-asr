@@ -1,0 +1,98 @@
+project_root: "."
+device: "cuda"
+seeds: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51]
+alphas: [0.05, 0.10, 0.15, 0.20]
+primary_alpha: 0.10
+
+splits:
+  vision_pool_size: 10000
+  n_tune: 1000
+  n_cal: 4000
+  n_test: 5000
+  inner_tune_splits: 5
+  escv_min_stratum_size: 30
+
+vision_benchmarks:
+  cifar100:
+    num_classes: 100
+    hub_repo: "chenyaofo/pytorch-cifar-models"
+    models:
+      - key: "resnet56"
+        hub_name: "cifar100_resnet56"
+        display_name: "ResNet-56"
+      - key: "vgg16_bn"
+        hub_name: "cifar100_vgg16_bn"
+        display_name: "VGG-16-BN"
+      - key: "repvgg_a2"
+        hub_name: "cifar100_repvgg_a2"
+        display_name: "RepVGG-A2"
+      - key: "mobilenetv2_x1_0"
+        hub_name: "cifar100_mobilenetv2_x1_0"
+        display_name: "MobileNetV2"
+  cifar10:
+    num_classes: 10
+    hub_repo: "chenyaofo/pytorch-cifar-models"
+    models:
+      - key: "resnet56"
+        hub_name: "cifar10_resnet56"
+        display_name: "ResNet-56"
+      - key: "vgg16_bn"
+        hub_name: "cifar10_vgg16_bn"
+        display_name: "VGG-16-BN"
+      - key: "repvgg_a2"
+        hub_name: "cifar10_repvgg_a2"
+        display_name: "RepVGG-A2"
+      - key: "mobilenetv2_x1_0"
+        hub_name: "cifar10_mobilenetv2_x1_0"
+        display_name: "MobileNetV2"
+
+hyperparameter_grids:
+  raps:
+    k_reg: [1, 2, 5, 10]
+    lam: [0.001, 0.005, 0.01, 0.02, 0.05, 0.10, 0.20]
+  saps:
+    lam: [0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.10, 0.15, 0.20, 0.30, 0.50]
+  mea_saps:
+    lam: [0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.10, 0.15, 0.20, 0.30, 0.50]
+    beta: [0.0, 0.25, 0.50, 0.75, 0.90]
+    gamma: [0.0, 0.15, 0.30, 0.50, 0.75, 1.00]
+    eta_variants: [0.0, 0.5]
+
+stress_tests:
+  temperatures: [0.3, 0.5, 1.0, 1.5, 2.5]
+  corruptions:
+    - name: "gaussian_noise"
+      severities: [1, 2, 3]
+    - name: "gaussian_blur"
+      severities: [1, 2, 3]
+    - name: "contrast_shift"
+      severities: [1, 2, 3]
+
+speech_asr_extension:
+  dataset: "librispeech_dev_clean"
+  parquet_url: "https://huggingface.co/api/datasets/openslr/librispeech_asr/parquet/clean/validation/0.parquet"
+  num_utterances: 2500
+  vocab_size: 51864
+  n_tune: 500
+  n_cal: 1000
+  n_test: 1000
+  min_stratum_size: 15
+  inner_min_stratum_size: 10
+  alphas: [0.05, 0.10]
+  settings:
+    - key: "whisper_tiny_clean"
+      model_id: "openai/whisper-tiny.en"
+      display_name: "Whisper-Tiny.en (Clean)"
+      snr_db: null
+    - key: "whisper_base_clean"
+      model_id: "openai/whisper-base.en"
+      display_name: "Whisper-Base.en (Clean)"
+      snr_db: null
+    - key: "whisper_base_snr10"
+      model_id: "openai/whisper-base.en"
+      display_name: "Whisper-Base.en (SNR=10dB)"
+      snr_db: 10.0
+    - key: "whisper_base_snr5"
+      model_id: "openai/whisper-base.en"
+      display_name: "Whisper-Base.en (SNR=5dB)"
+      snr_db: 5.0

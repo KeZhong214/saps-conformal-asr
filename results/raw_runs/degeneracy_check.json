@@ -1,0 +1,16 @@
+{
+  "dataset": "cifar100",
+  "model": "resnet56",
+  "n_samples": 2000,
+  "beta": 0.0,
+  "gamma": 0.0,
+  "max_abs_score_diff": 0.0,
+  "per_lam_max_abs_diff": {
+    "0.005": 0.0,
+    "0.02": 0.0,
+    "0.05": 0.0,
+    "0.1": 0.0,
+    "0.3": 0.0
+  },
+  "passed_1e_7": true
+}

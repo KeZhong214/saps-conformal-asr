@@ -1,0 +1,258 @@
+{
+  "round": 2,
+  "audit_revision": "round_03_refined",
+  "task_book": "task_books/round_02_improvement.md",
+  "refinement_task_book": "task_books/round_03_refinement.md",
+  "executor_model": "Gemini Helium (High)",
+  "status": "completed",
+  "environment": {
+    "python": "3.14.4",
+    "torch": "2.11.0+cu128",
+    "device": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "artifacts_produced": [
+    "src/conformal/predictor.py",
+    "src/experiments/run_round2_core.py",
+    "src/experiments/run_round2_stress.py",
+    "src/experiments/run_round2_tabular.py",
+    "src/visualization/plot_round2.py",
+    "tests/test_conformal.py",
+    "results/raw_runs/degeneracy_check.json",
+    "results/raw_runs/split_integrity_check.json",
+    "results/raw_runs/round2_per_seed.csv",
+    "results/tables/saps_bottleneck_diagnosis.csv",
+    "results/tables/mea_saps_main_comparison.csv",
+    "results/tables/mea_saps_ablation.csv",
+    "results/tables/mea_saps_wilcoxon_tests.csv",
+    "results/tables/stress_temperature_sweep.csv",
+    "results/tables/stress_corruption_shift.csv",
+    "results/tables/tabular_backbone_stats.csv",
+    "results/tables/tabular_extension_summary.csv",
+    "results/figures/fig3_saps_bottleneck_diagnosis.png",
+    "results/figures/fig3_saps_bottleneck_diagnosis.pdf",
+    "results/figures/fig4_mea_saps_ablation_pareto.png",
+    "results/figures/fig4_mea_saps_ablation_pareto.pdf",
+    "results/figures/fig5_stress_temp_and_corruption.png",
+    "results/figures/fig5_stress_temp_and_corruption.pdf",
+    "results/figures/fig6_tabular_cross_paradigm.png",
+    "results/figures/fig6_tabular_cross_paradigm.pdf"
+  ],
+  "key_metrics": {
+    "degeneracy_max_abs_score_diff": 0.0,
+    "all_splits_pairwise_disjoint": true,
+    "nested_lam_grid_aligned": true,
+    "inner_min_stratum_scaling_and_tail_fallback": true,
+    "exact_collapse_assertions_passed_all_runs": true,
+    "diagnosis_n_backbones": 4,
+    "cifar100_alpha_010_4model_mean": {
+      "LAC": {
+        "coverage": 0.89834,
+        "apss": 2.7074,
+        "escv": 0.17428,
+        "sscv": 0.13305,
+        "wccg_conf": 0.1192,
+        "empty_rate": 0.0,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "APS": {
+        "coverage": 0.89817,
+        "apss": 6.1808,
+        "escv": 0.0928,
+        "sscv": 0.05203,
+        "wccg_conf": 0.0949,
+        "empty_rate": 0.0169,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "RAPS": {
+        "coverage": 0.89932,
+        "apss": 2.7479,
+        "escv": 0.25532,
+        "sscv": 0.20882,
+        "wccg_conf": 0.15655,
+        "empty_rate": 0.00171,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "SAPS": {
+        "coverage": 0.89959,
+        "apss": 2.9049,
+        "escv": 0.22333,
+        "sscv": 0.15826,
+        "wccg_conf": 0.1579,
+        "empty_rate": 0.00052,
+        "q_gt_collapse_thresh": 0.35
+      },
+      "MEA-SAPS(eta=0.0)": {
+        "coverage": 0.89897,
+        "apss": 2.8772,
+        "escv": 0.22304,
+        "sscv": 0.1629,
+        "wccg_conf": 0.15165,
+        "empty_rate": 0.00036,
+        "q_gt_collapse_thresh": 0.45
+      },
+      "MEA-SAPS(eta=0.5)": {
+        "coverage": 0.89934,
+        "apss": 2.8753,
+        "escv": 0.21583,
+        "sscv": 0.15786,
+        "wccg_conf": 0.14615,
+        "empty_rate": 0.00026,
+        "q_gt_collapse_thresh": 0.375
+      }
+    },
+    "cifar100_alpha_005_4model_mean": {
+      "LAC": {
+        "coverage": 0.94911,
+        "apss": 5.8086,
+        "escv": 0.09426,
+        "sscv": 0.04278,
+        "wccg_conf": 0.03695,
+        "empty_rate": 0.0,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "APS": {
+        "coverage": 0.94857,
+        "apss": 11.5918,
+        "escv": 0.06941,
+        "sscv": 0.02755,
+        "wccg_conf": 0.0494,
+        "empty_rate": 0.00556,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "RAPS": {
+        "coverage": 0.94882,
+        "apss": 5.7864,
+        "escv": 0.14798,
+        "sscv": 0.08989,
+        "wccg_conf": 0.07325,
+        "empty_rate": 0.0004,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "SAPS": {
+        "coverage": 0.94922,
+        "apss": 6.2748,
+        "escv": 0.13755,
+        "sscv": 0.07422,
+        "wccg_conf": 0.0743,
+        "empty_rate": 0.00017,
+        "q_gt_collapse_thresh": 0.825
+      },
+      "MEA-SAPS(eta=0.0)": {
+        "coverage": 0.94842,
+        "apss": 6.0699,
+        "escv": 0.13477,
+        "sscv": 0.0781,
+        "wccg_conf": 0.07375,
+        "empty_rate": 2e-05,
+        "q_gt_collapse_thresh": 0.925
+      },
+      "MEA-SAPS(eta=0.5)": {
+        "coverage": 0.94861,
+        "apss": 6.1113,
+        "escv": 0.13037,
+        "sscv": 0.07204,
+        "wccg_conf": 0.0704,
+        "empty_rate": 2e-05,
+        "q_gt_collapse_thresh": 0.9
+      }
+    },
+    "cifar10_alpha_010_4model_mean": {
+      "LAC": {
+        "coverage": 0.89891,
+        "apss": 0.923,
+        "escv": 0.0,
+        "sscv": 0.0036,
+        "wccg_conf": 0.72785,
+        "empty_rate": 0.07699,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "APS": {
+        "coverage": 0.9003,
+        "apss": 0.9943,
+        "escv": 0.04931,
+        "sscv": 0.03229,
+        "wccg_conf": 0.138,
+        "empty_rate": 0.06029,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "RAPS": {
+        "coverage": 0.89972,
+        "apss": 0.9722,
+        "escv": 0.08185,
+        "sscv": 0.08395,
+        "wccg_conf": 0.20585,
+        "empty_rate": 0.05364,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "SAPS": {
+        "coverage": 0.89962,
+        "apss": 0.9706,
+        "escv": 0.08575,
+        "sscv": 0.08551,
+        "wccg_conf": 0.20865,
+        "empty_rate": 0.05343,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "MEA-SAPS(eta=0.0)": {
+        "coverage": 0.89965,
+        "apss": 0.9709,
+        "escv": 0.08426,
+        "sscv": 0.08387,
+        "wccg_conf": 0.2079,
+        "empty_rate": 0.05347,
+        "q_gt_collapse_thresh": 0.0
+      },
+      "MEA-SAPS(eta=0.5)": {
+        "coverage": 0.90003,
+        "apss": 0.9797,
+        "escv": 0.07046,
+        "sscv": 0.06144,
+        "wccg_conf": 0.18445,
+        "empty_rate": 0.05556,
+        "q_gt_collapse_thresh": 0.0
+      }
+    },
+    "wilcoxon_significant_counts_cifar100": {
+      "MEA-SAPS(eta=0.0)": {
+        "vs_SAPS_n_sig": 8,
+        "vs_RAPS_n_sig": 11,
+        "vs_APS_n_sig": 30
+      },
+      "MEA-SAPS(eta=0.5)": {
+        "vs_SAPS_n_sig": 8,
+        "vs_RAPS_n_sig": 11,
+        "vs_APS_n_sig": 29
+      }
+    },
+    "stress_vgg16_t25_aps_apss": 7.9387,
+    "stress_vgg16_t25_mea05_apss": 3.3132,
+    "stress_vgg16_fitted_T_TS": 2.0134,
+    "stress_r56_gnoise_s3_clean_cal_saps_cov": 0.1162,
+    "stress_r56_gnoise_s3_mixed_cal_saps_cov": 0.798,
+    "stress_r56_gnoise_s3_mixed_cal_mea05_cov": 0.7975,
+    "tabular_datasets_used": [
+      "pendigits",
+      "satimage",
+      "letter"
+    ],
+    "tabular_letter_lgbm_saps_escv": 0.09641,
+    "tabular_letter_lgbm_mea05_escv": 0.07332,
+    "tabular_letter_lgbm_saps_sscv": 0.10543,
+    "tabular_letter_lgbm_mea05_sscv": 0.07397,
+    "tabular_letter_mlp_saps_escv": 0.04378,
+    "tabular_letter_mlp_mea05_escv": 0.04,
+    "tabular_letter_mlp_saps_sscv": 0.04697,
+    "tabular_letter_mlp_mea05_sscv": 0.03928
+  },
+  "unit_test_summary": {
+    "passed": 23,
+    "failed": 0
+  },
+  "anomalies_or_notes": [
+    "[B1] Nested lam grid strictly aligned (SAPS == MEA-SAPS == 12-point [0.002..0.50]) across vision, stress, and tabular benchmarks. Eliminated the Round 02 Letter MLP-3L ESCV spike (0.0713 -> 0.0400, beating SAPS 0.0438 by -8.7%) and Pendigits exact equivalence.",
+    "[B2] Proportional inner_min_stratum = max(10, round(min_stratum_size * n_half/5000)) plus pooled multi-label tail fallback (|C|>=2) strictly inside inner tuning iv_idx (external D_test min_stratum_size=30 untouched).",
+    "[B3] Exact collapse threshold q_gt_collapse_thresh = float(q_hat > 1 + lam * phi_max) verified via runtime assertion (==1.0 implies singleton_rate==0.0) on all runs; saps_bottleneck_diagnosis.csv expanded to all 4 CIFAR-100 backbones.",
+    "Pure Pareto dominance on CIFAR-100 @ alpha=0.10 (4-model mean): MEA-SAPS(eta=0.5) beats SAPS on ALL 5 metrics simultaneously (APSS 2.905->2.875, ESCV 0.2233->0.2158, SSCV 0.1583->0.1579, WCCG_conf 0.1579->0.1462, Empty 0.0005->0.0003).",
+    "All 4 regenerated figures visually inspected via read_file: Fig 3 redesigned across 4 backbones, Fig 4(c) zoomed into competitive Pareto region [2.55, 3.25] with crisp leader lines and APS outlier callout, Fig 6(a)/(b) ylim=1.42 with generous legend headroom."
+  ]
+}

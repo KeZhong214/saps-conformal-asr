@@ -1,0 +1,784 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=2.4cm,bottom=2.4cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{xeCJK}
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimSun}[AutoFakeBold=2.2,ItalicFont=KaiTi,BoldItalicFont=KaiTi]
+\setCJKsansfont{SimHei}
+\setCJKmonofont{FangSong}
+\newCJKfontfamily\heiti{SimHei}[AutoFakeBold=1.5]
+\newCJKfontfamily\kaishu{KaiTi}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\refname}{参考文献}
+
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{indentfirst}
+\usepackage{cite}
+\renewcommand\citepunct{,}
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage{caption}
+\usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{NavyAccent}{RGB}{30,58,138}
+\definecolor{SlateText}{RGB}{51,65,85}
+
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}{命题}[section]
+\renewcommand{\proofname}{\textbf{证明}}
+
+\linespread{1.25}
+\newlength{\ccwd}
+\AtBeginDocument{%
+  \settowidth{\ccwd}{汉}%
+  \setlength{\parindent}{2\ccwd}%
+}
+\setlength{\parskip}{0.10em}
+\captionsetup{font={small},labelfont=bf}
+\setlength{\leftmargini}{2em}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{15pt \@plus 3pt \@minus 2pt}{8pt \@plus 2pt}{\Large\heiti\bfseries\color{NavyAccent}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{11pt \@plus 2pt \@minus 2pt}{5pt \@plus 1pt}{\large\heiti\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{8pt \@plus 2pt \@minus 1pt}{3pt \@plus 1pt}{\normalsize\heiti\bfseries}}
+\def\ps@reportfancy{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\hfill\small\color{SlateText}《机器学习》课程期末报告 —— 基于标签排序的深度分类器共形预测研究}\vskip 2pt\hrule height 0.4pt}}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfill\small 第 \thepage\ 页\hfill}%
+  \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{reportfancy}
+
+\begin{document}
+
+% ==================== 独立封面（不计入正文页码） ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.8cm}
+{\Large\heiti\color{NavyAccent} 《机器学习》课程期末研究报告 \par}
+\vspace{0.35cm}
+{\normalsize\kaishu\color{SlateText} 完整电子版报告 \par}
+\vspace{1.2cm}
+{\color{NavyAccent}\rule{\textwidth}{1.8pt}\par}
+\vspace{0.7cm}
+{\LARGE\heiti\bfseries 基于标签排序的深度分类器共形预测研究 \par}
+\vspace{0.45cm}
+{\large\color{SlateText} ——SAPS 算法复现、改进与语音识别拓展 \par}
+\vspace{0.6cm}
+{\color{NavyAccent}\rule{\textwidth}{1.2pt}\par}
+\vspace{1.1cm}
+\begin{minipage}{0.9\textwidth}
+\centering\small\color{SlateText}
+阅读与复现原论文：Jianguo Huang, Huajun Xi, Linjun Zhang, Huaxiu Yao, Yue Qiu, Hongxin Wei\\[3pt]
+\textit{``Conformal Prediction for Deep Classifier via Label Ranking''} (ICML 2024, pp. 20331--20347, CCF-A)\\[6pt]
+开源代码与复现仓库：\url{https://github.com/KeZhong214/saps-conformal-asr}
+\end{minipage}
+
+\vfill
+
+\renewcommand{\arraystretch}{1.75}
+\begin{tabular}{r@{\hspace{1.2em}}c}
+{\large\heiti 课程名称：} & \underline{\makebox[7.2cm][c]{\large 机器学习}} \\
+{\large\heiti 学生姓名：} & \underline{\makebox[7.2cm][c]{\large 周航北}} \\
+{\large\heiti 学\qquad 号：} & \underline{\makebox[7.2cm][c]{\large 2026286560251}} \\
+{\large\heiti 学\qquad 院：} & \underline{\makebox[7.2cm][c]{}} \\
+{\large\heiti 任课教师：} & \underline{\makebox[7.2cm][c]{}} \\
+{\large\heiti 完成日期：} & \underline{\makebox[7.2cm][c]{\large 2026 年 12 月}} \\
+\end{tabular}
+\vspace*{1.6cm}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+% ==================== 摘要 ====================
+\begin{center}
+{\Large\heiti\bfseries 摘\quad 要}
+\end{center}
+\vspace{0.15cm}
+{\linespread{1.20}\selectfont
+\par\indent 深度神经网络分类器在测试阶段普遍存在置信度失校准与过自信现象，直接依赖 Softmax 输出概率往往难以给出可靠的决策不确定性估计。Conformal Prediction（共形预测）是一类不依赖数据分布假设的集合值预测框架，能够在有限样本下提供严格的边际覆盖率保证。然而，当类别数量较多或尾部概率存在估计噪声时，基于累积概率的经典方法 APS 容易输出过大的冗余候选集。针对这一问题，Huang 等人在 ICML 2024 发表的论文 \textit{Conformal Prediction for Deep Classifier via Label Ranking} 提出了 SAPS 算法，仅保留样本的最高预测概率，并将非首位候选类别的得分替换为随标签排序位次线性递增的惩罚项，从而在保持有限样本覆盖保证的前提下有效压缩预测集规模。
+
+本报告系统梳理了共形预测的理论基础、有限样本覆盖定理证明及 SAPS 的数学构造，并在 CIFAR-100 与 CIFAR-10 的 4 类异构视觉主干网络上完成了 10 组独立划分下的复现实验与压力测试。在 CIFAR-100、显著性水平 $\alpha = 0.10$ 的设置下，SAPS 的四模型平均预测集规模 APSS 从 APS 的 $6.181$ 降至 $2.905$，缩减了 $53.0\%$；逐规模覆盖违背度 ESCV 较 RAPS 降低 $12.5\%$，由 $0.2553$ 降至 $0.2233$，并且在温度缩放扫描和图像失真偏移测试中表现出较好的尾部稳定性。
+
+在进一步分析复现结果时，我们发现原版 SAPS 在高过自信网络上存在一种结构性退化，即 Singleton Collapse（单元素预测集坍缩）。当校准分位数满足 $\hat{q}_{1-\alpha} > 1 + \lambda$ 时，由于非首位步长 $\lambda$ 对所有样本恒定，即使样本的原始首位概率超过 $0.99$，第 2 候选类别的得分上界 $1 + \lambda$ 仍小于 $\hat{q}_{1-\alpha}$，从而迫使全部高置信度样本的预测集规模至少为 2。以 VGG-16-BN 为例，在 $\alpha = 0.10$ 时高置信度样本的单元素率仅剩 $3.1\%$，在 $\alpha = 0.05$ 时则降为 $0.0\%$。为此，结合 2024 至 2026 年的相关研究进展，本报告设计了 RC-MEA-SAPS 及其与共形温度缩放结合的 ConfTS-RC-MEA-SAPS，引入有界残差置信度势垒、归一化香农熵调制因子和相对首位间隔权重，并在严格独立调优集上采用两阶段冻结调优，保证了有限样本覆盖定理仍然成立。在 CIFAR-100 的 11 种方法对比中，RC-MEA-SAPS 在全部 6 项效率与条件覆盖指标上均优于原版 SAPS；ConfTS-RC-MEA-SAPS 在 $\alpha = 0.10$ 与 $\alpha = 0.05$ 下分别将 APSS 降至 $2.730$ 与 $5.621$，并将高置信度单元素率分别提升至原版 SAPS 的 $1.82$ 倍与 $4.45$ 倍。
+
+针对原论文仅在静态图像分类上验证的局限，本报告将算法进一步拓展至大词表 Automatic Speech Recognition（自动语音识别，ASR）的候选词集剪枝任务，面向 Speculative Decoding（投机解码）中的树状草稿验证提供自适应分支控制。基于真实 LibriSpeech dev-clean 的 $2{,}500$ 条独立话语和预训练 Whisper 模型，针对完整 $K = 51{,}864$ 维子词词表实现了无截断秩空间 GPU 精确求解器，与稠密矩阵参考实现的数值误差小于 $10^{-12}$。实验表明，在超大词表下 APS 出现明显的集合膨胀，在 Clean 条件下 APSS 为 $36.37$，在 SNR 5 dB、$\alpha = 0.05$ 下高达 $543.92$；而 ConfTS-RC-MEA-SAPS 与 RC-MEA-SAPS 在保持严格覆盖的同时实现了 $99.991\%$ 至 $99.998\%$ 的词表剪枝率，在 SNR 5 dB、$\alpha = 0.05$ 下较原版 SAPS 同步降低 APSS $13.0\%$ 与 ESCV $18.1\%$，同时揭示了初始校准良好的语音模型与高过自信视觉网络在温度缩放方向上的机制差异。
+
+\vspace{0.3cm}
+\indent\textbf{关键词：}Conformal Prediction（共形预测）；SAPS；不确定性量化；Singleton Collapse（单元素预测集坍缩）；自动语音识别；大词表剪枝
+}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==================== 第 1 章 ====================
+\section{引言与问题背景}
+
+\subsection{深度分类器的过自信与校准问题}
+
+在图像分类、医疗辅助诊断、自动驾驶感知和语音识别等实际应用中，深度神经网络在 Top-1 分类准确率上已经取得长足进步，但点预测准确率本身无法反映模型对单个样本判断的把握程度。Guo 等\upcite{guo2017calibration}的实证研究表明，随着网络深度和宽度的增加以及批归一化等结构的广泛使用，现代神经网络虽然分类误差更低，其输出的 Softmax 后验概率却往往偏离真实经验准确率，普遍呈现过自信特征。
+
+设输入空间为 $\mathcal{X}$，离散标签空间为 $\mathcal{Y} = \{1, 2, \dots, K\}$。分类模型 $f: \mathcal{X} \to \mathbb{R}^K$ 输出未归一化的对数几率向量 $z(x) = f(x)$，经 Softmax 变换得到估计类别概率 $\hat{\pi}(x) = (\hat{\pi}_1(x), \dots, \hat{\pi}_K(x)) \in \Delta^{K-1}$。衡量估计概率与经验准确率偏差的常用指标是 Expected Calibration Error（期望校准误差，ECE）与 Negative Log-Likelihood（负对数似然，NLL）。将样本的最大预测概率 $\hat{\pi}_{(1)}(x) = \max_k \hat{\pi}_k(x)$ 划分为 $M$ 个等宽区间 $\{B_m\}_{m=1}^M$，ECE 定义为各区间内经验准确率与平均置信度绝对差的加权平均：
+\begin{equation}
+\operatorname{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \left| \operatorname{acc}(B_m) - \operatorname{conf}(B_m) \right|.
+\end{equation}
+
+图~\ref{fig:miscalibration} 给出了我们在 CIFAR-100 测试集上实测的 4 个预训练视觉主干网络的可靠性曲线与校准指标，测试集样本量 $N = 10{,}000$，类别数 $K = 100$。从图中可以看到，VGG-16-BN 与 ResNet-56 虽然分别达到了 $74.00\%$ 与 $72.62\%$ 的 Top-1 准确率，但它们的平均最大 Softmax 概率分别高达 $0.9288$ 与 $0.8680$，对应的 ECE 达到 $0.1888$ 和 $0.1419$，过自信程度较为明显。相比之下，RepVGG-A2 的 Top-1 准确率最高，为 $77.50\%$，ECE 也最低，仅为 $0.0558$；MobileNetV2 居中，准确率为 $74.29\%$，ECE 为 $0.1115$。此外，对于排在第 2 位及之后的尾部类别，估计概率本身数值极小，在不同模型架构与温度扰动下容易产生较大的相对误差。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig1_miscalibration_motivation.pdf}
+\caption{CIFAR-100 四个异构视觉主干网络的可靠性校准曲线、Top-$k$ 累积命中率与 ECE 对比。}
+\label{fig:miscalibration}
+\end{figure}
+
+当神经网络存在明显失校准时，单纯依赖点预测或凭经验设定固定概率阈值 $\hat{\pi}_y(x) > \tau$ 来筛选候选类别，既无法给出随样本量成立的统计学错误率上界，也容易在过自信样本上产生高置信度的误判。
+
+\subsection{从点预测到共形预测与 SAPS 论文定位}
+
+为了在不假设数据分布形式、也不改动预训练模型内部参数的前提下提供严格的统计覆盖保证，Vovk 等\upcite{vovk2005algorithmic}系统提出了 Conformal Prediction（共形预测）理论框架，Lei 等\upcite{lei2018distribution}进一步建立了划分共形预测的有限样本分布无关统计保证。在分类任务中，共形预测针对每个测试样本 $x_{\text{test}}$ 输出一个候选标签集合 $\mathcal{C}(x_{\text{test}}) \subseteq \mathcal{Y}$。只要校准集与测试样本满足 Exchangeability（可交换性），该框架就能在有限样本下保证真实标签落入预测集的边际概率不低于预设置信水平 $1 - \alpha$：
+\begin{equation}
+\mathbb{P}\!\left( Y_{\text{test}} \in \mathcal{C}(X_{\text{test}}) \right) \ge 1 - \alpha.
+\end{equation}
+
+满足边际覆盖保证只是集合预测的基本要求。如果算法总是输出整个标签空间 $\mathcal{Y}$，虽然覆盖率为 $100\%$，但结果没有实际判别价值。因此，设计共形预测算法需要同时兼顾效率与近似 Conditional Coverage（条件覆盖率）。前者希望预测集的平均规模尽可能小，后者希望在不同规模层、不同类别以及不同置信度水平上，实际覆盖率都能尽量贴近目标 $1 - \alpha$，避免出现简单样本过度覆盖而困难样本覆盖不足的失衡。
+
+已有的代表性分类共形方法主要有三类。Least Ambiguous set-valued Classifier（最小模糊度集合分类器，LAC）\upcite{sadinle2019least}直接以 $1 - \hat{\pi}_y(x)$ 作为非一致性得分，在概率完全校准时能够取得最小的平均集合规模，但在高不确定性样本上容易输出空集，导致条件覆盖率明显失衡。Adaptive Prediction Sets（自适应预测集，APS）\upcite{romano2020classification}通过累加降序排列后的类别概率改善了条件覆盖表现，然而深度网络在长尾类别上输出的大量微小噪声概率会迫使 APS 纳入过多无关类别，造成集合规模明显膨胀。Regularized Adaptive Prediction Sets（正则化自适应预测集，RAPS）\upcite{angelopoulos2021uncertainty}在位次超过 $k_{\text{reg}}$ 后引入常数惩罚 $\lambda$ 以抑制尾部膨胀，但需要联合调优两个超参数，而且前 $k_{\text{reg}}$ 位仍直接累加未经降噪的概率值。
+
+针对上述问题，Huang 等人在 ICML 2024 提出了 Sorted Adaptive Prediction Sets（排序自适应预测集，SAPS）\upcite{huang2024conformal}。作者观察到，深度分类器尾部类别的绝对概率值虽容易受到失校准噪声污染，但各类别之间的排序位次相对稳健。因此，SAPS 仅保留最高预测概率 $\hat{\pi}_{(1)}(x)$ 以区分样本难易程度，而将第 2 位及以后所有候选类别的概率值丢弃，统一替换为与位次成正比的单一常数惩罚 $\lambda$。这种设计既简化了超参数搜索，又在多类图像分类任务上显著降低了预测集规模。
+
+\subsection{本文工作与报告组织}
+
+围绕 SAPS 论文的理论、复现、缺陷分析与跨领域应用，本文主要完成了四部分工作。首先，完整推导并证明了划分共形预测的有限样本双向覆盖界，梳理了 SAPS 的得分连续性、温度鲁棒性与推理复杂度；其次，在 CIFAR-100 与 CIFAR-10 的 4 个异构主干网络上，采用 10 组严格无泄漏的三分割协议复现了原论文主实验，并补充了温度缩放扫描与图像失真偏移两项压力测试；再次，从复现数据中定位并证明了 SAPS 在过自信网络上的单元素预测集坍缩条件，结合 2024 至 2026 年的共形预测前沿路线提出了 RC-MEA-SAPS 及其温度协同版本 ConfTS-RC-MEA-SAPS，与 ConfTS-SAPS、Entmax-SAPS、Clustered-SAPS 等共 11 种方法进行了系统对比；最后，将排序共形方法拓展到真实 LibriSpeech 语料与 Whisper 模型的 51,864 维大词表语音识别候选词集剪枝任务，开发了零截断秩空间 GPU 精确求解器并评估了跨信噪比声学漂移。
+
+下文结构安排如下：第 2 章给出问题定义、有限样本覆盖定理证明、经典基线与统一评价指标；第 3 章剖析 SAPS 算法的数学性质与零泄漏调优流程；第 4 章报告视觉基准复现及压力测试结果；第 5 章诊断单元素预测集坍缩机理并提出改进算法；第 6 章呈现视觉 11 方法全面对比与 Whisper 语音识别拓展实验；第 7 章总结全文并讨论局限性与后续方向。
+
+% ==================== 第 2 章 ====================
+\section{问题定义与共形预测理论基础}
+
+\subsection{形式化定义与可交换性假设}
+
+考虑固定的预训练多分类模型 $f: \mathcal{X} \to \mathbb{R}^K$，其对输入 $x \in \mathcal{X}$ 输出概率向量 $\hat{\pi}(x) \in \Delta^{K-1}$，其中 $\Delta^{K-1} = \{p \in [0,1]^K : \sum_{k=1}^K p_k = 1\}$。将 $\hat{\pi}(x)$ 的分量按降序排列，记为 $\hat{\pi}_{(1)}(x) \ge \hat{\pi}_{(2)}(x) \ge \dots \ge \hat{\pi}_{(K)}(x)$；当出现相同概率值时，按类别索引升序的稳定排序规则打破平局，确保排序结果唯一。记排在第 $j$ 位的类别标签为 $y_{(j)}(x)$，真实标签 $y \in \mathcal{Y}$ 在降序排列中的位次为：
+\begin{equation}
+o(y, \hat{\pi}(x)) = \left| \left\{ k \in \mathcal{Y} : \hat{\pi}_k(x) > \hat{\pi}_y(x) \text{ 或 } \big(\hat{\pi}_k(x) = \hat{\pi}_y(x) \land k \le y\big) \right\} \right| \in \{1, \dots, K\}.
+\end{equation}
+
+在 Split Conformal Prediction（划分共形预测）框架中，除训练集外，模型还持有一组与测试点 $(X_{\text{test}}, Y_{\text{test}})$ 满足可交换性的校准集 $\mathcal{D}_{\text{cal}} = \{(X_i, Y_i)\}_{i=1}^{n_{\text{cal}}}$。如果算法包含需要选择的超参数或辅助统计量，必须在完全独立于 $\mathcal{D}_{\text{cal}}$ 和 $\mathcal{D}_{\text{test}}$ 的调优集 $\mathcal{D}_{\text{tune}}$ 上完成选择并冻结，以免破坏校准阶段的可交换性前提。
+
+\begin{definition}[可交换性]
+随机变量序列 $Z_1, Z_2, \dots, Z_{n+1}$ 称为可交换的，当且仅当对任意置换 $\sigma \in \mathfrak{S}_{n+1}$，其联合分布保持不变：
+\begin{equation}
+\left(Z_1, Z_2, \dots, Z_{n+1}\right) \stackrel{d}{=} \left(Z_{\sigma(1)}, Z_{\sigma(2)}, \dots, Z_{\sigma(n+1)}\right).
+\end{equation}
+\end{definition}
+
+独立同分布样本天然满足可交换性，但可交换性本身允许样本间存在对称相关性，因而比独立同分布假设更弱、适用范围更广。
+
+\subsection{划分共形预测与有限样本覆盖定理证明}
+
+设 $S: \mathcal{X} \times \mathcal{Y} \times [0,1] \to \mathbb{R}$ 为给定的 Non-conformity Score（非一致性得分）函数，数值越大说明候选标签 $y$ 与模型预测分布 $\hat{\pi}(x)$ 的偏离程度越高；其中 $u \sim \mathcal{U}[0,1]$ 为独立于样本的均匀随机化变量，用于消除离散得分在集合边界上的阶跃跳变。记校准样本得分为 $S_i = S(X_i, Y_i, U_i)$，$i = 1, \dots, n_{\text{cal}}$，测试样本真实标签得分为 $S_{\text{test}} = S(X_{\text{test}}, Y_{\text{test}}, U_{\text{test}})$。给定显著性水平 $\alpha \in (0, 1)$，定义有限样本校准分位数：
+\begin{equation}
+\hat{q}_{1-\alpha} = \operatorname{Quantile}\!\left( \{S_i\}_{i=1}^{n_{\text{cal}}};\; \frac{\lceil (n_{\text{cal}} + 1)(1 - \alpha) \rceil}{n_{\text{cal}}} \right) = S_{(k^*)}, \quad k^* = \lceil (n_{\text{cal}} + 1)(1 - \alpha) \rceil,
+\end{equation}
+其中 $S_{(1)} \le \dots \le S_{(n_{\text{cal}})}$ 是校准得分的升序顺序统计量；当 $k^* > n_{\text{cal}}$ 时约定 $\hat{q}_{1-\alpha} = +\infty$。对任意测试样本 $x_{\text{test}}$ 及其独立随机变量 $u_{\text{test}} \sim \mathcal{U}[0,1]$，共形预测集构造为 $\mathcal{C}(x_{\text{test}}, u_{\text{test}}) = \{ y \in \mathcal{Y} : S(x_{\text{test}}, y, u_{\text{test}}) \le \hat{q}_{1-\alpha} \}$。
+
+\begin{theorem}[划分共形预测有限样本覆盖保证\upcite{vovk2005algorithmic,lei2018distribution,romano2020classification}]
+\label{thm:split_cp}
+设 $\{(X_i, Y_i, U_i)\}_{i=1}^{n_{\text{cal}}}$ 与 $(X_{\text{test}}, Y_{\text{test}}, U_{\text{test}})$ 可交换，且得分函数 $S$ 的参数与所有辅助统计量完全独立于上述 $n_{\text{cal}} + 1$ 个样本。则有
+\begin{equation}
+\mathbb{P}\!\left( Y_{\text{test}} \in \mathcal{C}(X_{\text{test}}, U_{\text{test}}) \right) \ge 1 - \alpha.
+\end{equation}
+进一步地，若得分 $S_1, \dots, S_{n_{\text{cal}}}, S_{\text{test}}$ 几乎必然两两互异，即无平局结，则同时成立紧上界：
+\begin{equation}
+1 - \alpha \le \mathbb{P}\!\left( Y_{\text{test}} \in \mathcal{C}(X_{\text{test}}, U_{\text{test}}) \right) \le 1 - \alpha + \frac{1}{n_{\text{cal}} + 1}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+由于 $S$ 仅依赖于在 $\mathcal{D}_{\text{cal}} \cup \{(X_{\text{test}}, Y_{\text{test}})\}$ 之外冻结的模型参数与超参数，该映射保持可交换性，因而标量得分序列 $(S_1, \dots, S_{n_{\text{cal}}}, S_{\text{test}})$ 同样可交换。记这 $n_{\text{cal}} + 1$ 个得分合并后的升序顺序统计量为 $V_{(1)} \le V_{(2)} \le \dots \le V_{(n_{\text{cal}}+1)}$，对应的无序多重集记为 $\mathcal{M}$。
+
+首先证明下界。当 $k^* > n_{\text{cal}}$ 时，按约定 $\hat{q}_{1-\alpha} = +\infty$，覆盖概率恒为 $1$，显然不小于 $1 - \alpha$。当 $k^* \le n_{\text{cal}}$ 时，事件 $Y_{\text{test}} \in \mathcal{C}(X_{\text{test}}, U_{\text{test}})$ 等价于 $S_{\text{test}} \le S_{(k^*)}$。若 $S_{\text{test}} \le V_{(k^*)}$，则从合并顺序统计量中剔除 $S_{\text{test}}$ 后，原第 $k^*$ 位右侧的元素向左移位至多 1 位，因此校准集的第 $k^*$ 顺序统计量必然满足 $S_{(k^*)} \ge V_{(k^*)}$，从而 $\{ S_{\text{test}} \le V_{(k^*)} \} \subseteq \{ S_{\text{test}} \le S_{(k^*)} \}$。根据可交换性，在条件于无序多重集 $\mathcal{M}$ 时，$S_{\text{test}}$ 对应任意顺序位置 $j \in \{1, \dots, n_{\text{cal}}+1\}$ 的概率均严格为 $\frac{1}{n_{\text{cal}}+1}$。由于满足 $V_{(j)} \le V_{(k^*)}$ 的位置至少有 $k^*$ 个，可得：
+\begin{equation}
+\mathbb{P}\!\left( S_{\text{test}} \le V_{(k^*)} \mid \mathcal{M} \right) \ge \frac{k^*}{n_{\text{cal}} + 1} = \frac{\lceil (n_{\text{cal}} + 1)(1 - \alpha) \rceil}{n_{\text{cal}} + 1} \ge 1 - \alpha.
+\end{equation}
+两边关于 $\mathcal{M}$ 取全期望即得下界 $\mathbb{P}(Y_{\text{test}} \in \mathcal{C}(X_{\text{test}}, U_{\text{test}})) \ge 1 - \alpha$。
+
+其次证明无结条件下的上界。当 $S_1, \dots, S_{n_{\text{cal}}}, S_{\text{test}}$ 几乎必然两两互异时，顺序统计量严格递增，即 $V_{(1)} < \dots < V_{(n_{\text{cal}}+1)}$。此时 $S_{\text{test}} \le S_{(k^*)}$ 成立当且仅当 $S_{\text{test}} \in \{V_{(1)}, \dots, V_{(k^*)}\}$：因为若 $S_{\text{test}} = V_{(j)}$ 且 $j \ge k^* + 1$，则校准集的前 $k^*$ 项恰好就是 $V_{(1)}, \dots, V_{(k^*)}$，从而 $S_{(k^*)} = V_{(k^*)} < V_{(j)} = S_{\text{test}}$。由此条件概率精确等于 $\frac{k^*}{n_{\text{cal}}+1}$，再结合 $\lceil x \rceil < x + 1$ 得到：
+\begin{equation}
+\mathbb{P}\!\left( Y_{\text{test}} \in \mathcal{C}(X_{\text{test}}, U_{\text{test}}) \right) = \frac{\lceil (n_{\text{cal}} + 1)(1 - \alpha) \rceil}{n_{\text{cal}} + 1} < \frac{(n_{\text{cal}} + 1)(1 - \alpha) + 1}{n_{\text{cal}} + 1} = 1 - \alpha + \frac{1}{n_{\text{cal}} + 1}.
+\end{equation}
+\end{proof}
+
+从定理~\ref{thm:split_cp} 可以看出，共形覆盖率的有效性并不依赖基础分类器的校准精度；引入独立均匀变量 $u$ 消除了离散得分的平局结，使实际覆盖率被收紧在 $[1-\alpha, 1-\alpha+\frac{1}{n_{\text{cal}}+1}]$ 的窄带内，避免因过度保守覆盖而增加不必要的预测集规模。
+
+\subsection{经典基线方法与统一评价指标}
+
+三类经典共形分类基线的得分函数分别定义如下：
+\begin{itemize}
+\item LAC\upcite{sadinle2019least}：$S_{\text{LAC}}(x, y) = 1 - \hat{\pi}_y(x)$，不引入排序位次与随机化变量；
+\item APS\upcite{romano2020classification}：$S_{\text{APS}}(x, y, u) = \sum_{j=1}^{o(y, \hat{\pi}(x))-1} \hat{\pi}_{(j)}(x) + u \cdot \hat{\pi}_{(o(y, \hat{\pi}(x)))}(x)$；
+\item RAPS\upcite{angelopoulos2021uncertainty}：$S_{\text{RAPS}}(x, y, u) = \sum_{j=1}^{o(y, \hat{\pi}(x))-1} \tilde{\pi}_{(j)}(x) + u \cdot \tilde{\pi}_{(o(y, \hat{\pi}(x)))}(x)$，其中 $\tilde{\pi}_{(j)}(x) = \hat{\pi}_{(j)}(x) + \lambda \, \mathbb{I}\{j > k_{\text{reg}}\}$。
+\end{itemize}
+
+表~\ref{tab:metrics} 总结了本文在视觉与语音两类实验中统一使用的 7 项评价指标。在实现上有两点需要说明：第一，按照 SAPS 原论文口径，ESCV 仅在非空精确规模层 $j \ge 1$ 上计算，视觉实验最小分层样本量取 $m_{\min}=30$，语音实验取 $m_{\min}=15$，空集率单独汇报，避免空集固有的零覆盖率掩盖非空层的违背程度；第二，为保证带有温度缩放的方法与非温度方法在同一批样本子集上公平比较，$\text{WCCG}_{\text{conf}}$ 与 $\text{HC}_{\text{sing}}$ 在全部方法中均严格固定于未经温度变换的原始 $T=1.0$ 预测概率 $\hat{\pi}_{(1)}^{\text{raw}}$。
+
+\begin{table}[htbp]
+\centering
+\caption{本文统一采用的共形预测多维度评价指标定义}
+\label{tab:metrics}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.3cm} X c}
+\toprule
+\textbf{指标简称} & \textbf{英文全称与中文释义} & \textbf{数学定义与计算约定} & \textbf{优化方向} \\
+\midrule
+Coverage & Marginal Coverage（边际覆盖率） & $\frac{1}{n_{\text{test}}}\sum_{i=1}^{n_{\text{test}}}\mathbb{I}\{Y_i \in \mathcal{C}(X_i)\}$ & 贴近 $1-\alpha$ \\
+APSS & Average Prediction Set Size（平均预测集规模） & $\frac{1}{n_{\text{test}}}\sum_{i=1}^{n_{\text{test}}}|\mathcal{C}(X_i)|$ & 越小越好 \\
+ESCV & Each-Size Coverage Violation（逐规模覆盖违背度）\upcite{huang2024conformal} & $\max_{j\ge 1:\,|J_j|\ge m_{\min}}\max\!\left(0,(1-\alpha)-\widehat{\operatorname{Cov}}(J_j)\right)$ & 越小越好 \\
+SSCV & Size-Stratified Coverage Violation（规模分层覆盖违背度）\upcite{angelopoulos2021uncertainty} & 按 $\{[0,1],[2,3],[4,6],[7,10],[11,20],[21,K]\}$ 取最大单侧欠覆盖 & 越小越好 \\
+$\text{WCCG}_{\text{class}}$ & Worst-Case Class-Conditional Coverage Gap & $\max_{c:\,|I_c|\ge 20}\max\!\left(0,(1-\alpha)-\widehat{\operatorname{Cov}}(I_c)\right)$ & 越小越好 \\
+$\text{WCCG}_{\text{conf}}$ & Worst-Case Confidence-Stratified Coverage Gap & 按原始 $T=1.0$ 首位概率 $\hat{\pi}_{(1)}^{\text{raw}}$ 等频十等分取最大欠覆盖 & 越小越好 \\
+$\text{HC}_{\text{sing}}$ / Empty & 高置信度单元素率 / 空集率 & $\mathbb{P}(|\mathcal{C}(X)|=1 \mid \hat{\pi}_{(1)}^{\text{raw}}>0.99)$ 与 $\mathbb{P}(|\mathcal{C}(X)|=0)$ & 高 / 低 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==================== 第 3 章 ====================
+\section{原论文算法：排序自适应预测集（SAPS）}
+
+\subsection{尾部概率噪声分析与得分函数}
+
+Huang 等\upcite{huang2024conformal}指出，深度分类器输出向量中的信息高度集中于首位概率。最大预测概率 $\hat{\pi}_{(1)}(x)$ 能够区分当前样本的判别把握，而排在第 2 位及之后的尾部概率不仅量级极小，而且在交叉熵训练后期容易受到权重范数增长和温度失配的扰动。相比之下，各类别之间的排序位次在扰动下保持相对稳健。因此，SAPS 完全舍弃非首位概率的具体数值，给定单一正标量步长 $\lambda > 0$ 与独立随机变量 $u \sim \mathcal{U}[0,1]$，定义非一致性得分为：
+\begin{equation}
+\label{eq:saps_score}
+S_{\text{SAPS}}(x, y, u) =
+\begin{cases}
+u \cdot \hat{\pi}_{(1)}(x), & o(y, \hat{\pi}(x)) = 1, \\[4pt]
+\hat{\pi}_{(1)}(x) + \left(o(y, \hat{\pi}(x)) - 2 + u\right)\lambda, & o(y, \hat{\pi}(x)) \ge 2.
+\end{cases}
+\end{equation}
+
+利用校准集 $\mathcal{D}_{\text{cal}}$ 求得分位数 $\hat{q}_{1-\alpha}$ 后，对测试样本 $x_{\text{test}}$ 及独立采样 $u_{\text{test}} \sim \mathcal{U}[0,1]$，预测集 $\mathcal{C}_{\text{SAPS}}(x_{\text{test}}, u_{\text{test}})$ 可解析构造：若 $u_{\text{test}}\hat{\pi}_{(1)}(x_{\text{test}}) > \hat{q}_{1-\alpha}$ 则输出空集 $\emptyset$；若 $u_{\text{test}}\hat{\pi}_{(1)}(x_{\text{test}}) \le \hat{q}_{1-\alpha} < \hat{\pi}_{(1)}(x_{\text{test}}) + u_{\text{test}}\lambda$ 则输出单元素集 $\{y_{(1)}(x_{\text{test}})\}$；否则计算整数截断位次
+\begin{equation}
+k(x_{\text{test}}, u_{\text{test}}) = \min\!\left( K,\; \left\lfloor \frac{\hat{q}_{1-\alpha} - \hat{\pi}_{(1)}(x_{\text{test}})}{\lambda} - u_{\text{test}} \right\rfloor + 2 \right),
+\end{equation}
+并输出降序排列的前 $k$ 个类别 $\{y_{(1)}(x_{\text{test}}), \dots, y_{(k)}(x_{\text{test}})\}$。
+
+\subsection{理论性质、复杂度与零泄漏调优协议}
+
+\begin{theorem}[SAPS 的连续性与分布敏感性\upcite{huang2024conformal}]
+固定 $\lambda > 0$ 与样本 $x$，在独立均匀变量 $u \sim \mathcal{U}[0,1]$ 下：
+\begin{enumerate}
+\item 相邻位次的得分区间连续衔接，对任意 $o \ge 1$ 均有
+\begin{equation*}
+\lim_{u \to 1^-} S_{\text{SAPS}}(x, y_{(o)}, u) = \lim_{u \to 0^+} S_{\text{SAPS}}(x, y_{(o+1)}, u),
+\end{equation*}
+当 $\hat{\pi}_{(1)}(x) > 0$ 时得分分布几乎必然无结，精确满足定理~\ref{thm:split_cp} 的紧上界 $1 - \alpha + \frac{1}{n_{\text{cal}}+1}$。
+\item 任意正单调温度缩放 $z \mapsto z/T$ 保持排序位次 $o(y, \hat{\pi}(x))$ 不变，仅改变首项 $\hat{\pi}_{(1)}(x)$，非首位惩罚步长 $\lambda$ 不受尾部概率平坦化的直接影响。
+\item 推理阶段仅需 $O(1)$ 算术运算求得截断长度 $k$，再经部分选择算法提取前 $k$ 大类别，总复杂度由全排序的 $O(K\log K)$ 降至 $O(K + k\log k)$。
+\end{enumerate}
+\end{theorem}
+
+在零泄漏调优协议下，原版 SAPS 严格在独立调优集 $\mathcal{D}_{\text{tune}}$ 上执行 5 次 50\%/50\% 随机对半划分，在 12 点对数网格 $\lambda \in \{0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.10, 0.15, 0.20, 0.30, 0.50\}$ 上选取内部验证 APSS 最小的 $\lambda^*$ 并冻结，随后利用完整的 $\mathcal{D}_{\text{cal}}$ 计算最终校准分位数并在 $\mathcal{D}_{\text{test}}$ 上做单次盲测。
+
+% ==================== 第 4 章 ====================
+\section{原论文复现与压力测试实验}
+
+\subsection{实验设置与模型基础统计}
+
+复现实验采用 CIFAR-100 与 CIFAR-10 标准测试集，样本总量均为 $N=10{,}000$，类别数分别为 $100$ 与 $10$。我们选取了 4 种结构差异明显的公开预训练视觉主干：ResNet-56、VGG-16-BN、RepVGG-A2 与 MobileNetV2，基础统计见表~\ref{tab:backbone_stats}。每组实验独立运行 10 个随机种子，编号 42 至 51，每个种子均将样本严格互斥划分为 $1{,}000$ 个调优样本、$4{,}000$ 个校准样本和 $5{,}000$ 个测试样本。
+
+\begin{table}[htbp]
+\centering
+\caption{视觉复现实验 4 类异构主干网络的基础准确率与校准统计量（$N = 10{,}000$）}
+\label{tab:backbone_stats}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{数据集} & \textbf{模型主干} & \textbf{Top-1 准确率} & \textbf{Top-5 准确率} & \textbf{ECE} & \textbf{NLL} & \textbf{平均 MSP} & \textbf{平均归一化熵} \\
+\midrule
+CIFAR-100 & ResNet-56   & 72.62\% & 91.93\% & 0.1419 & 1.2945 & 0.8680 & 0.0896 \\
+CIFAR-100 & VGG-16-BN   & 74.00\% & 90.56\% & 0.1888 & 1.6427 & 0.9288 & 0.0504 \\
+CIFAR-100 & RepVGG-A2   & 77.50\% & 93.98\% & 0.0558 & 0.9207 & 0.8179 & 0.1791 \\
+CIFAR-100 & MobileNetV2 & 74.29\% & 93.05\% & 0.1115 & 1.0696 & 0.8544 & 0.1055 \\
+\midrule
+CIFAR-10  & ResNet-56   & 94.38\% & 99.83\% & 0.0373 & 0.2524 & 0.9811 & 0.0226 \\
+CIFAR-10  & VGG-16-BN   & 94.15\% & 99.71\% & 0.0469 & 0.3263 & 0.9884 & 0.0153 \\
+CIFAR-10  & RepVGG-A2   & 95.27\% & 99.83\% & 0.0317 & 0.2122 & 0.9843 & 0.0208 \\
+CIFAR-10  & MobileNetV2 & 94.05\% & 99.82\% & 0.0357 & 0.2442 & 0.9760 & 0.0296 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{视觉主复现结果分析}
+
+表~\ref{tab:repro_main} 列出了 CIFAR-100 在 $\alpha = 0.10$ 下的逐主干网络复现指标与四模型均值，以及 CIFAR-10 在 $\alpha = 0.05$ 下的四模型均值；图~\ref{fig:repro_main} 展示了四模型对比与显著性水平 $\alpha \in \{0.05, 0.10, 0.15, 0.20\}$ 的覆盖和规模扫描曲线。
+
+\begin{table}[htbp]
+\centering
+\caption{原论文主实验复现结果汇总（10 种子均值，加粗标出四模型均值下每项指标的最优值）}
+\label{tab:repro_main}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{数据集与模型} & \textbf{方法} & \textbf{Coverage} & \textbf{APSS} & \textbf{ESCV} & \textbf{SSCV} & \textbf{$\text{WCCG}_{\text{class}}$} & \textbf{$\text{WCCG}_{\text{conf}}$} & \textbf{Empty 率} \\
+\midrule
+\multirow{4}{*}{CIFAR-100 / ResNet-56 ($\alpha=0.10$)}
+ & LAC  & 0.8995 & 2.801 & 0.1611 & 0.1427 & 0.1859 & 0.0966 & 0.00\% \\
+ & APS  & 0.9000 & 3.968 & 0.1206 & 0.0627 & 0.1741 & 0.0770 & 0.55\% \\
+ & RAPS & 0.9000 & 2.851 & 0.2424 & 0.2242 & 0.1842 & 0.1630 & 0.08\% \\
+ & SAPS & 0.9004 & 3.142 & 0.2261 & 0.1476 & 0.1882 & 0.1426 & 0.00\% \\
+\midrule
+\multirow{4}{*}{CIFAR-100 / VGG-16-BN ($\alpha=0.10$)}
+ & LAC  & 0.8951 & 3.727 & 0.1695 & 0.0852 & 0.1683 & 0.0986 & 0.00\% \\
+ & APS  & 0.8939 & 5.391 & 0.1212 & 0.0761 & 0.1762 & 0.1440 & 0.20\% \\
+ & RAPS & 0.8988 & 3.376 & 0.2113 & 0.1782 & 0.1797 & 0.1208 & 0.01\% \\
+ & SAPS & 0.8990 & 3.661 & 0.1662 & 0.1294 & 0.1997 & 0.1392 & 0.00\% \\
+\midrule
+\multirow{4}{*}{CIFAR-100 / RepVGG-A2 ($\alpha=0.10$)}
+ & LAC  & 0.8998 & 1.935 & 0.1867 & 0.1439 & 0.1723 & 0.1842 & 0.00\% \\
+ & APS  & 0.8984 & 11.246 & 0.0530 & 0.0344 & 0.1798 & 0.0936 & 4.58\% \\
+ & RAPS & 0.8988 & 2.142 & 0.3274 & 0.2028 & 0.1831 & 0.2102 & 0.36\% \\
+ & SAPS & 0.9008 & 2.190 & 0.2544 & 0.1693 & 0.1841 & 0.2048 & 0.13\% \\
+\midrule
+\multirow{4}{*}{CIFAR-100 / MobileNetV2 ($\alpha=0.10$)}
+ & LAC  & 0.8991 & 2.366 & 0.1798 & 0.1604 & 0.1774 & 0.0974 & 0.00\% \\
+ & APS  & 0.9005 & 4.118 & 0.0764 & 0.0348 & 0.1739 & 0.0650 & 1.42\% \\
+ & RAPS & 0.8996 & 2.623 & 0.2401 & 0.2301 & 0.1771 & 0.1322 & 0.24\% \\
+ & SAPS & 0.8982 & 2.626 & 0.2466 & 0.1867 & 0.1799 & 0.1450 & 0.08\% \\
+\midrule
+\multirow{4}{*}{CIFAR-100 四模型均值 ($\alpha=0.10$)}
+ & LAC  & 0.8983 & \textbf{2.707} & 0.1743 & 0.1330 & \textbf{0.1760} & 0.1192 & \textbf{0.00\%} \\
+ & APS  & 0.8982 & 6.181 & \textbf{0.0928} & \textbf{0.0520} & \textbf{0.1760} & \textbf{0.0949} & 1.69\% \\
+ & RAPS & 0.8993 & 2.748 & 0.2553 & 0.2088 & 0.1810 & 0.1565 & 0.17\% \\
+ & SAPS & 0.8996 & 2.905 & 0.2233 & 0.1583 & 0.1880 & 0.1579 & 0.05\% \\
+\midrule
+\multirow{4}{*}{CIFAR-10 四模型均值 ($\alpha=0.05$)}
+ & LAC  & 0.9493 & \textbf{1.016} & 0.0641 & 0.0666 & 0.0628 & 0.2742 & \textbf{0.20\%} \\
+ & APS  & 0.9495 & 1.089 & \textbf{0.0489} & \textbf{0.0445} & \textbf{0.0368} & \textbf{0.0979} & 1.92\% \\
+ & RAPS & 0.9495 & 1.046 & 0.0949 & 0.0922 & 0.0499 & 0.1854 & 0.91\% \\
+ & SAPS & 0.9494 & 1.047 & 0.0926 & 0.0813 & 0.0508 & 0.1968 & 0.80\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig2_repro_saps_main.pdf}
+\caption{CIFAR-100 四主干网络主复现对比与显著性水平 $\alpha \in \{0.05, 0.10, 0.15, 0.20\}$ 的覆盖率及集合规模扫描曲线。}
+\label{fig:repro_main}
+\end{figure}
+
+结合表~\ref{tab:repro_main} 与图~\ref{fig:repro_main}，复现实验完整印证了原论文的三项核心结论。首先，在全部模型和显著性水平 $\alpha \in \{0.05, 0.10, 0.15, 0.20\}$ 上，四种方法的经验边际覆盖率均值都稳定落在目标 $1-\alpha$ 附近 $\pm 0.006$ 的范围内，且校准集样本量 $n_{\text{cal}}=4{,}000$ 使理论上界松弛项仅约 $2.5 \times 10^{-4}$。其次，SAPS 大幅压低了 APS 的预测集规模：在 CIFAR-100、$\alpha=0.10$ 下，四模型平均 APSS 从 APS 的 $6.181$ 降至 $2.905$，降幅为 $53.0\%$；在尾部概率较分散的 RepVGG-A2 上，APS 平均需要纳入 $11.246$ 个候选类别并伴随 $4.58\%$ 的空集，而 SAPS 仅需 $2.190$ 个候选类别和 $0.13\%$ 的空集率，规模压缩了 $80.5\%$；在 $\alpha=0.05$ 下四模型平均 APSS 同样从 $11.592$ 降至 $6.275$，降幅为 $45.9\%$。再次，与需要二维超参搜索的 RAPS 相比，SAPS 在规模分层条件覆盖上更加平稳，四模型平均 ESCV 从 $0.2553$ 降至 $0.2233$，降幅 $12.5\%$，SSCV 从 $0.2088$ 降至 $0.1583$，降幅 $24.2\%$。
+
+\subsection{温度缩放与图像失真压力测试}
+
+图~\ref{fig:stress} 呈现了温度缩放压力扫描与三类图像失真分布漂移测试的结果。在温度缩放测试中，对过自信程度最高的 ResNet-56 与 VGG-16-BN 依次施加 $T \in \{0.3, 0.5, 1.0, 1.5, 2.5\}$，并对比最小化 NLL 拟合的标准温度 $T_{\text{TS}}$，其中 ResNet-56 的 $T_{\text{TS}} = 1.7486$，ECE 由 $0.1419$ 降至 $0.0287$；VGG-16-BN 的 $T_{\text{TS}} = 2.0134$，ECE 由 $0.1888$ 降至 $0.0413$。随着 $T$ 从 $0.3$ 增至 $2.5$，尾部概率趋于平坦，APS 的平均集合规模急剧膨胀，ResNet-56 从 $3.099$ 升至 $7.857$，VGG-16-BN 从 $4.487$ 升至 $7.939$，在 $T_{\text{TS}}$ 下仍高达 $6.146$ 与 $7.732$。与之相反，SAPS 的集合规模随温度回正稳步下降，ResNet-56 从 $3.578$ 降至 $2.964$，在 $T_{\text{TS}}$ 下降至 $2.918$；VGG-16-BN 从 $4.193$ 降至 $3.364$，在 $T_{\text{TS}}$ 下降至 $3.276$。这一结果说明，适度升温缓解首位概率过自信饱和有利于提升 SAPS 的集合效率。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig5_stress_temp_and_corruption.pdf}
+\caption{ResNet-56 与 VGG-16-BN 上的温度缩放压力扫描，以及三类图像失真分布漂移下 \texttt{clean\_cal} 与 \texttt{mixed\_cal} 校准机制的覆盖率与规模对比。}
+\label{fig:stress}
+\end{figure}
+
+在图像失真偏移测试中，我们对 CIFAR-100 测试集施加了 1 至 3 级的高斯噪声、高斯模糊与对比度偏移。在干净图像校准、失真图像测试的 \texttt{clean\_cal} 模式下，可交换性失效导致覆盖率随准确率同步下滑：当 ResNet-56 遭遇 1 级和 3 级高斯噪声时，Top-1 准确率降至 $37.28\%$ 和 $3.90\%$，SAPS 覆盖率随之降至 $0.6181$ 和 $0.1162$，APS 降至 $0.6621$ 和 $0.1459$。在校准集混入失真样本的 \texttt{mixed\_cal} 模式下，各方法覆盖率回升至 $0.80$ 至 $0.89$ 区间，且 SAPS 持续保持对 APS 的规模压缩优势，例如在 1 级高斯噪声下，ResNet-56 上 SAPS 的 APSS 为 $15.74$ 对 APS 的 $21.28$，RepVGG-A2 上为 $14.28$ 对 $38.65$。
+
+% ==================== 第 5 章 ====================
+\section{原论文局限诊断与多路线算法改进}
+
+\subsection{结构性缺陷诊断：单元素预测集坍缩}
+
+在按置信度和信息熵对第 4 章的复现结果进行细分检验时，我们发现原版 SAPS 在高过自信网络上存在一种结构性退化。在 CIFAR-100 测试集中，VGG-16-BN 平均有 $3{,}429.0$ 个样本的原始首位概率超过 $0.99$，占比 $68.6\%$；ResNet-56 上此类样本也有 $2{,}333.1$ 个，占比 $46.7\%$。然而原版 SAPS 在 $\alpha = 0.10$ 时对这些极高置信度样本输出单元素预测集的比例分别只有 $3.1\%$ 与 $10.6\%$，在 $\alpha = 0.05$ 时更全部降为 $0.0\%$。本文将该现象称为 Singleton Collapse（单元素预测集坍缩）。
+
+\begin{proposition}[SAPS 单元素预测集坍缩的充要条件]
+\label{prop:collapse}
+在式~\eqref{eq:saps_score} 给出的 SAPS 得分函数下，若校准分位数满足
+\begin{equation}
+\hat{q}_{1-\alpha} > 1 + \lambda,
+\end{equation}
+则对任意测试样本 $x \in \mathcal{X}$ 及任意随机化取值 $u \in [0, 1]$，第 2 候选类别 $y_{(2)}(x)$ 必满足 $S_{\text{SAPS}}(x, y_{(2)}(x), u) = \hat{\pi}_{(1)}(x) + u\lambda \le 1 + \lambda < \hat{q}_{1-\alpha}$，从而强制 $|\mathcal{C}_{\text{SAPS}}(x, u)| \ge 2$，整个测试集上的单元素预测集比例恒为 $0$。
+\end{proposition}
+
+这一现象源于高过自信网络的概率几何特征与 SAPS 常数步长结构的叠加。当网络严重过自信时，大量错分样本也拥有接近 $1$ 的首位概率，其真实标签排在 $o \ge 2$，得分超过 $1$，从而将校准分位数 $\hat{q}_{1-\alpha}$ 推高到 $1 + \lambda$ 以上。由于 SAPS 对所有样本使用相同的常数步长 $\lambda$，高置信度样本的第 2 候选得分上限被限制在 $1 + \lambda$ 以内，无法超过阈值 $\hat{q}_{1-\alpha}$。如图~\ref{fig:diagnosis} 所示，在 $\alpha = 0.10$ 下，VGG-16-BN 有 $80\%$ 的种子、ResNet-56 有 $50\%$ 的种子触发了该条件，在 $\alpha = 0.05$ 下两者均为 $100\%$ 触发。这不仅导致 $\hat{\pi}_{(1)}^{\text{raw}} > 0.99$ 子集上 $96.9\%$ 与 $89.4\%$ 的样本被迫扩充至规模不小于 2、过度覆盖至 $94.94\%$ 与 $97.29\%$，也挤压了最高熵 20\% 样本层 \texttt{Entropy\_Q5} 的覆盖余量，使其四个主干上的经验覆盖率降至 $74.57\%$ 至 $78.68\%$，欠覆盖缺口达 $11.3$ 至 $15.4$ 个百分点。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig3_saps_bottleneck_diagnosis.pdf}
+\caption{CIFAR-100（$\alpha = 0.10$）上 SAPS 单元素预测集坍缩率、双峰混淆子集规模及最高熵层欠覆盖缺口诊断。}
+\label{fig:diagnosis}
+\end{figure}
+
+\subsection{2024 至 2026 年前沿改进路线梳理}
+
+近三年共形预测领域主要形成了四条互补的改进路线。第一条是 Conformal Temperature Scaling（共形温度缩放，ConfTS）\upcite{xi2025confts}，在独立验证集上面向预测集规模直接拟合保序温度 $T > 0$，但若不改动 SAPS 的恒定步长结构，容易在部分网络上推高 ESCV。第二条是稀疏激活投影路线，以 Peters 等\upcite{peters2019sparse}提出的 Entmax（稀疏熵最大投影）替代 Softmax，Campos 等\upcite{campos2025sparse}将其引入共形预测以将长尾微小概率置零，但在严重过自信网络上存在误截断真实次优标签的风险。第三条是 Clustered Conformal Prediction（聚类共形预测）\upcite{ding2023class}，通过类簇内 Mondrian 校准改善类别和规模条件覆盖，但通常会增大平均集合规模。第四条则聚焦于冻结主干后的轻量特征适配 C-Adapter\upcite{liu2025cadapter}与超参数调优偏差的缩放规律分析\upcite{zeng2025parametric}，从理论上强调了严格独立调优集与控制参数自由度的重要性。
+
+\subsection{提出算法：RC-MEA-SAPS 及其与 ConfTS 的融合}
+
+针对命题~\ref{prop:collapse} 揭示的常数步长瓶颈，本文提出 RC-MEA-SAPS，引入三项参考统计量均严格在调优集 $\mathcal{D}_{\text{tune}}$ 上冻结的样本自适应调制因子：
+
+\begin{enumerate}
+\item 有界 Residual-Confidence Barrier（残差置信度势垒）$\psi_\kappa(x)$：令首位残差不确定度为 $r_1(x) = \operatorname{clip}(1 - \hat{\pi}_{(1)}(x), 0, 1)$，参考中位残差为 $R_{\text{ref}} = \max(10^{-3}, \operatorname{median}_{x' \in \mathcal{D}_{\text{tune}}} r_1(x'))$，取平滑项 $\tau = 0.005$ 与指数 $\kappa \ge 0$：
+\begin{equation}
+\psi_\kappa(x) = \operatorname{clip}\!\left( \left(\frac{R_{\text{ref}} + \tau}{r_1(x) + \tau}\right)^{\!\kappa},\; 0.25,\; 8.0 \right).
+\end{equation}
+高置信度样本的 $r_1(x) \to 0$，其局部步长最高可平滑放大至 $8.0$ 倍，从而排除第 2 候选类别；高不确定度样本的 $r_1(x) > R_{\text{ref}}$，步长缩减至最低 $0.25$ 倍，以扩充困难样本的候选保护。
+
+\item 基于 Normalized Shannon Entropy（归一化香农熵）的全局调制因子 $\phi_\gamma(x)$：计算归一化香农熵
+\begin{equation*}
+\tilde{H}(x) = -\frac{1}{\ln K}\sum_{k=1}^K \hat{\pi}_k(x)\ln\max\!\left(\hat{\pi}_k(x),\, 10^{-12}\right) \in [0,1],
+\end{equation*}
+利用在 $\mathcal{D}_{\text{tune}}$ 冻结的 $(\mu_H, \sigma_H)$ 进行标准化与截断，记 $z_H(x) = \operatorname{clip}\!\left(\frac{\mu_H - \tilde{H}(x)}{\sigma_H + 10^{-6}}, -3, 3\right)$，给定 $\gamma \ge 0$ 定义：
+\begin{equation}
+\phi_\gamma(x) = \exp\!\left(\gamma \, z_H(x)\right).
+\end{equation}
+
+\item 相对首位间隔权重 $w_j(x)$：对非首位位次 $j \ge 2$，令相对间隔 $\delta_j(x) = \frac{\hat{\pi}_{(1)}(x) - \hat{\pi}_{(j)}(x)}{\hat{\pi}_{(1)}(x) + 10^{-12}} \in [0, 1]$，给定 $\beta \in [0, 1)$ 定义：
+\begin{equation}
+w_j(x) = (1 - \beta) + \beta \, \delta_j(x) \in [1 - \beta,\, 1].
+\end{equation}
+\end{enumerate}
+
+综合上述三项，RC-MEA-SAPS 的非一致性得分函数为：
+\begin{equation}
+\label{eq:rc_mea_saps}
+S_{\text{RC-MEA}}(x, y, u) =
+\begin{cases}
+u \cdot \hat{\pi}_{(1)}(x), & o = 1, \\[6pt]
+\hat{\pi}_{(1)}(x) + \lambda \, \psi_\kappa(x) \, \phi_\gamma(x) \left( \displaystyle\sum_{j=2}^{o-1} w_j(x) + u \cdot w_o(x) \right), & o \ge 2,
+\end{cases}
+\end{equation}
+其中 $o = o(y, \hat{\pi}(x))$。当 $\kappa=\beta=\gamma=0$ 时，式~\eqref{eq:rc_mea_saps} 精确退化为原版 SAPS；仅启用 $\psi_\kappa$ 记为 RC-SAPS，仅启用 $(\beta,\gamma)$ 记为 MEA-SAPS。进一步在前端叠加 ConfTS 保序温度缩放 $z \mapsto z/T^*$，得到协同方案 ConfTS-RC-MEA-SAPS。
+
+\begin{theorem}[RC-MEA-SAPS 有限样本覆盖保持与防坍缩界]
+设超参数 $(\lambda, \kappa, \beta, \gamma, T^*)$ 与参考统计量 $(R_{\text{ref}}, \mu_H, \sigma_H)$ 均严格在 $\mathcal{D}_{\text{tune}}$ 上确定并冻结，且 $\mathcal{D}_{\text{cal}} \cup \{(X_{\text{test}}, Y_{\text{test}})\}$ 可交换、$u_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{U}[0,1]$。则：
+\begin{enumerate}
+\item 由 $w_j(x) \ge 1 - \beta > 0$、$\psi_\kappa(x) \ge 0.25 > 0$ 与 $\phi_\gamma(x) \ge e^{-3\gamma} > 0$，相邻位次得分区间严格递增且连续衔接，得分几乎必然无结，由定理~\ref{thm:split_cp} 精确成立 $1 - \alpha \le \mathbb{P}(Y_{\text{test}} \in \mathcal{C}_{\text{RC-MEA}}(X_{\text{test}}, U_{\text{test}})) \le 1 - \alpha + \frac{1}{n_{\text{cal}}+1}$。
+\item 令局部步长放大系数 $M(x) = \psi_\kappa(x)\phi_\gamma(x)w_2(x)$。对任意高置信度样本，只要 $\lambda M(x) > \hat{q}_{1-\alpha} - \hat{\pi}_{(1)}(x)$，则在正测度区间 $u \in \left(\frac{\hat{q}_{1-\alpha}-\hat{\pi}_{(1)}(x)}{\lambda M(x)},\, \min\!\left(1, \frac{\hat{q}_{1-\alpha}}{\hat{\pi}_{(1)}(x)}\right)\right]$ 上必然输出单元素集 $|\mathcal{C}(x,u)| = 1$，将坍缩阈值由 $1+\lambda$ 抬升至 $1 + \lambda M(x)$，最高放大 $8 e^{3\gamma}$ 倍。
+\end{enumerate}
+\end{theorem}
+
+为防止有限调优集上的过拟合，我们在 $\mathcal{D}_{\text{tune}}$ 的 5 次 50\%/50\% 内部划分中最小化联合目标 $\mathcal{J}(\theta) = \overline{\operatorname{APSS}}(\theta)\cdot(1 + 0.5\cdot\overline{\operatorname{ESCV}}(\theta))$，采用两阶段搜索：阶段一固定 $\beta=\gamma=0$，在 $(\lambda,\kappa)$ 上寻找主势垒基底 $(\lambda_1^*, \kappa^*)$；阶段二仅在 $\lambda_1^*$ 的 3 点紧邻域内微调 $(\beta,\gamma)$，仅当严格降低 $\mathcal{J}$ 时接受更新；最终在完整 $\mathcal{D}_{\text{tune}}$ 上重新计算并冻结 $(R_{\text{ref}}, \mu_H, \sigma_H)$。推理时对前缀和 $\sum_{j=2}^{o-1} w_j(x)$ 执行 $O(\log K)$ 二分查找，总复杂度与 SAPS 同阶。
+
+% ==================== 第 6 章 ====================
+\section{多路线视觉全面对比与语音识别跨领域拓展}
+
+\subsection{视觉 11 方法对比与消融分析}
+
+表~\ref{tab:round4_all} 与表~\ref{tab:round4_per_model} 汇总了 11 种方法在 CIFAR-100 上统一 10 种子零泄漏协议下的四模型均值与逐模型配对 Wilcoxon Signed-Rank Test（Wilcoxon 符号秩检验）结果；图~\ref{fig:ablation} 与图~\ref{fig:multi_route} 分别展示了消融组件的 Pareto Frontier（帕累托前沿）演化轨迹和 11 方法对比。
+
+\begin{table}[htbp]
+\centering
+\caption{11 种共形预测方法在 CIFAR-100 上的四模型平均性能对比（10 种子均值；加粗为不含 LAC 与 APS 的排序类方法在各列的最优值）}
+\label{tab:round4_all}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{clcccccccc}
+\toprule
+$\bm{\alpha}$ & \textbf{方法} & \textbf{Cov} & \textbf{APSS} & \textbf{ESCV} & \textbf{SSCV} & \textbf{$\text{WCCG}_{\text{cls}}$} & \textbf{$\text{WCCG}_{\text{conf}}$} & \textbf{Empty} & \textbf{$\text{HC}_{\text{sing}}$} \\
+\midrule
+\multirow{11}{*}{0.10}
+ & LAC & 0.8983 & 2.707 & 0.1743 & 0.1330 & 0.1760 & 0.1192 & 0.00\% & 96.7\% \\
+ & APS & 0.8982 & 6.181 & 0.0928 & 0.0520 & 0.1760 & 0.0949 & 1.69\% & 95.3\% \\
+ & RAPS & 0.8993 & 2.748 & 0.2553 & 0.2088 & \textbf{0.1810} & 0.1565 & 0.17\% & \textbf{73.3\%} \\
+ & SAPS & 0.8996 & 2.905 & 0.2233 & 0.1583 & 0.1880 & 0.1579 & 0.05\% & 33.0\% \\
+ & MEA-SAPS ($\eta=0.5$) & 0.8993 & 2.875 & 0.2158 & 0.1579 & 0.1847 & 0.1461 & 0.03\% & 31.2\% \\
+ & RC-SAPS & 0.8994 & 2.826 & 0.2124 & 0.1482 & 0.1821 & 0.1448 & 0.04\% & 51.2\% \\
+ & RC-MEA-SAPS & 0.8991 & 2.830 & 0.2022 & 0.1389 & 0.1823 & \textbf{0.1332} & 0.06\% & 52.6\% \\
+ & ConfTS-SAPS & 0.8990 & 2.735 & 0.2533 & 0.1791 & 0.1870 & 0.1819 & 0.13\% & 56.1\% \\
+ & ConfTS-RC-MEA-SAPS & 0.8996 & \textbf{2.730} & 0.2313 & 0.1631 & 0.1825 & 0.1603 & \textbf{0.02\%} & 60.3\% \\
+ & Entmax-SAPS & 0.8985 & 3.155 & 0.2838 & 0.1962 & 0.1958 & 0.1981 & 0.05\% & 25.4\% \\
+ & Clustered-SAPS & 0.9002 & 3.033 & \textbf{0.1948} & \textbf{0.1340} & 0.1817 & 0.1540 & 0.11\% & 34.8\% \\
+\midrule
+\multirow{11}{*}{0.05}
+ & LAC & 0.9491 & 5.809 & 0.0943 & 0.0428 & 0.1400 & 0.0369 & 0.00\% & 82.2\% \\
+ & APS & 0.9486 & 11.592 & 0.0694 & 0.0275 & 0.1377 & 0.0494 & 0.56\% & 88.6\% \\
+ & RAPS & 0.9488 & 5.786 & 0.1480 & 0.0899 & \textbf{0.1366} & 0.0732 & 0.04\% & \textbf{40.2\%} \\
+ & SAPS & 0.9492 & 6.275 & 0.1375 & 0.0742 & 0.1406 & 0.0743 & 0.02\% & 6.7\% \\
+ & MEA-SAPS ($\eta=0.5$) & 0.9486 & 6.111 & 0.1304 & 0.0720 & 0.1456 & 0.0704 & \textbf{0.00\%} & 5.6\% \\
+ & RC-SAPS & 0.9492 & 5.852 & 0.1262 & 0.0645 & 0.1410 & 0.0687 & \textbf{0.00\%} & 17.5\% \\
+ & RC-MEA-SAPS & 0.9493 & 5.882 & 0.1210 & 0.0583 & 0.1405 & 0.0626 & \textbf{0.00\%} & 19.7\% \\
+ & ConfTS-SAPS & 0.9488 & 5.843 & 0.1499 & 0.0983 & 0.1416 & 0.0794 & 0.06\% & 19.9\% \\
+ & ConfTS-RC-MEA-SAPS & 0.9493 & \textbf{5.621} & 0.1188 & 0.0727 & 0.1420 & \textbf{0.0612} & 0.01\% & 29.6\% \\
+ & Entmax-SAPS & 0.9492 & 8.443 & \textbf{0.0708} & \textbf{0.0496} & 0.1473 & 0.1419 & \textbf{0.00\%} & 0.0\% \\
+ & Clustered-SAPS & 0.9493 & 6.461 & 0.1231 & 0.0637 & 0.1389 & 0.0733 & 0.02\% & 9.0\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{CIFAR-100（$\alpha = 0.10$）逐主干网络关键方法对比（$^*$ 表示配对 Wilcoxon 检验相对 SAPS 达 $p < 0.05$）}
+\label{tab:round4_per_model}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{主干网络} & \textbf{指标} & \textbf{SAPS} & \textbf{RC-MEA-SAPS} & \textbf{ConfTS-SAPS} & \textbf{ConfTS-RC-MEA} & \textbf{Entmax-SAPS} & \textbf{Clustered-SAPS} \\
+\midrule
+\multirow{3}{*}{ResNet-56}
+ & APSS & 3.142 & 3.040$^*$ & 2.959$^*$ & \textbf{2.956}$^*$ & 3.421$^*$ & 3.306$^*$ \\
+ & ESCV & 0.2261 & \textbf{0.2080} & 0.2525 & 0.2441 & 0.3120$^*$ & 0.2086 \\
+ & $\text{HC}_{\text{sing}}$ & 10.6\% & 43.8\%$^*$ & 49.7\%$^*$ & \textbf{59.8\%}$^*$ & 0.0\% & 16.4\%$^*$ \\
+\midrule
+\multirow{3}{*}{VGG-16-BN}
+ & APSS & 3.661 & 3.486$^*$ & \textbf{3.331}$^*$ & 3.337$^*$ & 4.339$^*$ & 3.841$^*$ \\
+ & ESCV & 0.1662 & 0.1585 & 0.2279$^*$ & 0.1894 & 0.3531$^*$ & \textbf{0.1472} \\
+ & $\text{HC}_{\text{sing}}$ & 3.1\% & 15.6\%$^*$ & 24.5\%$^*$ & \textbf{28.5\%}$^*$ & 0.0\% & 7.6\%$^*$ \\
+\midrule
+\multirow{3}{*}{RepVGG-A2}
+ & APSS & 2.190 & 2.237 & 2.131$^*$ & 2.134$^*$ & \textbf{2.026}$^*$ & 2.251$^*$ \\
+ & ESCV & 0.2544 & 0.2209 & 0.2574 & 0.2359 & \textbf{0.1820}$^*$ & 0.2213$^*$ \\
+ & $\text{HC}_{\text{sing}}$ & 69.6\% & 75.6\% & 78.8\% & 80.9\%$^*$ & \textbf{99.2\%}$^*$ & 66.5\% \\
+\midrule
+\multirow{3}{*}{MobileNetV2}
+ & APSS & 2.626 & 2.556$^*$ & 2.519$^*$ & \textbf{2.494}$^*$ & 2.835$^*$ & 2.732$^*$ \\
+ & ESCV & 0.2466 & 0.2214$^*$ & 0.2755 & 0.2558 & 0.2879 & \textbf{0.2022} \\
+ & $\text{HC}_{\text{sing}}$ & 48.8\% & \textbf{75.3\%}$^*$ & 71.4\%$^*$ & 71.9\%$^*$ & 2.4\%$^*$ & 48.5\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{../../results/figures/fig4_mea_saps_ablation_pareto.pdf}
+\caption{消融组件贡献分解及效率—条件覆盖帕累托前沿演化轨迹。}
+\label{fig:ablation}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig7_deep_research_multi_route_benchmark.pdf}
+\caption{11 种方法在 CIFAR-100 四主干网络上的多路线基准对比。}
+\label{fig:multi_route}
+\end{figure}
+
+从消融结果来看，各组件的分工清晰明确。单独引入间隔权重与熵调制的 MEA-SAPS 在 $\alpha = 0.05$ 下能小幅压低 APSS 和 $\text{WCCG}_{\text{conf}}$，但无法缓解高过自信模型上的单元素坍缩，在 $\alpha = 0.10$ 下四模型 $\text{HC}_{\text{sing}}$ 仅为 $31.2\%$。加入残差势垒后，RC-SAPS 立即将 $\text{HC}_{\text{sing}}$ 从 $33.0\%$ 提升到 $51.2\%$，APSS 降至 $2.826$。进一步组合为 RC-MEA-SAPS 后，在不调整输入温度的前提下，在全部 6 项核心效率与条件覆盖指标上均优于原版 SAPS：$\alpha = 0.10$ 下 APSS 降 $2.6\%$、ESCV 降 $9.4\%$、SSCV 降 $12.3\%$、$\text{WCCG}_{\text{conf}}$ 降 $15.6\%$、$\text{HC}_{\text{sing}}$ 升 $59.1\%$，并在 4 个主干中的 3 个上达到 $p < 0.05$ 显著。
+
+融合前端共形温度缩放后，ConfTS-RC-MEA-SAPS 进一步拓展了性能前沿。单独使用 ConfTS-SAPS 在四模型上平均学得 $T^* = 1.65$，虽将 $\alpha = 0.10$ 下的 APSS 压低至 $2.735$，却令 ESCV 较原版 SAPS 上升 $13.4\%$，其中在 VGG-16-BN 上显著恶化至 $0.2279$，$p = 0.0020$。结合后端自适应势垒的 ConfTS-RC-MEA-SAPS 在 $\alpha = 0.10$ 下于全部 4 个主干上实现 APSS 与 $\text{HC}_{\text{sing}}$ 双项显著改善，$p \le 0.0195$，平均 APSS 降至 $2.730$，平均 $\text{HC}_{\text{sing}}$ 提升至 $60.3\%$；在 $\alpha = 0.05$ 下更以 $5.621$ 的 APSS 低于包括 LAC 与 RAPS 在内的全部 11 种方法，ESCV 降至 $0.1188$，较 SAPS 降 $13.6\%$，较 RAPS 降 $19.7\%$，$\text{HC}_{\text{sing}}$ 由 $6.7\%$ 恢复至 $29.6\%$，为原版的 $4.45$ 倍。
+
+逐模型对比还暴露出 Entmax-SAPS 对初始校准度的强敏感性。在过自信明显的 VGG-16-BN 与 ResNet-56 上，Entmax-SAPS 的 APSS 分别退化至 $4.339$ 与 $3.421$；但在唯一初始校准较好的 RepVGG-A2 上，它却取得了 $2.026$ 的 APSS、$0.1820$ 的 ESCV 与 $99.2\%$ 的 $\text{HC}_{\text{sing}}$，三项相对 SAPS 均满足 $p = 0.0020$。其原因是 $1.5$-Entmax 会把低于支撑阈值的 Logits 置零，在过自信网络中容易把错分样本的真实次优类别提前截断，迫使分位数大幅上移；而在校准良好的网络上被置零的恰好是无信息长尾。另外，Clustered-SAPS 在 $\alpha = 0.10$ 下取得了排位类方法中最低的 ESCV 与 SSCV，分别为 $0.1948$ 与 $0.1340$，但以 APSS 增至 $3.033$ 为代价。
+
+\subsection{跨领域拓展：大词表语音识别候选词集剪枝}
+
+\subsubsection{任务建模与无截断精确求解架构}
+
+端到端语音识别模型 Whisper\upcite{radford2023robust}在每个自回归解码步面临 $K = 51{,}864$ 维 Byte-Pair Encoding（字节对编码，BPE）子词词表。在树状草稿验证的 Speculative Decoding（投机解码）\upcite{leviathan2023fast}或声学与语言模型重打分流程中，以严格的 $1 - \alpha$ 覆盖率动态剪枝出紧凑的候选词集，既可以让清晰音节退化为单元素线性验证，又能为含噪或同音混淆音节自动保留必要分支。
+
+为彻底消除同一话语相邻解码步自相关对可交换性的破坏，我们从真实 LibriSpeech dev-clean\upcite{panayotov2015librispeech}中按话语 ID 确定性选取 $N = 2{,}500$ 条含至少 3 个词法 BPE 词元的独立话语，每条话语仅固定抽取 1 个词法解码位置提取完整 51,864 维教师强制 Logits。实验涵盖 4 组声学条件：干净语音下的 Whisper-Tiny 与 Whisper-Base，以及按精确信号功率注入加性高斯白噪声构造的 Signal-to-Noise Ratio（信噪比，SNR）$10\text{ dB}$ 与 $5\text{ dB}$ 两组含噪 Whisper-Base 设置。4 组设置共享完全一致的 $2{,}500$ 条话语与解码位置，在 10 个随机种子下严格互斥划分为 \texttt{500 / 1000 / 1000}。同时，我们开发了无 Top-$M$ 截断的 FP64 秩空间 CUDA 精确求解器 \texttt{large\_vocab\_solver.py}，经 30 项单元测试验证全部 9 种方法与稠密 NumPy 参考实现的数值误差均小于 $10^{-12}$。
+
+\subsubsection{匹配声学条件实验结果}
+
+表~\ref{tab:asr_stats} 与表~\ref{tab:asr_matched} 分别汇总了 4 组 Whisper 声学设置的基础校准统计量与匹配条件共形剪枝结果，图~\ref{fig:speech_asr} 直观展示了词表压缩效果、效率与条件覆盖权衡以及跨信噪比漂移轨迹。
+
+\begin{table}[htbp]
+\centering
+\caption{LibriSpeech dev-clean 上 Whisper 声学设置基础统计量（$N = 2{,}500$ 独立话语，$K = 51{,}864$）}
+\label{tab:asr_stats}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{声学设置} & \textbf{预训练模型} & \textbf{SNR} & \textbf{Top-1} & \textbf{Top-5} & \textbf{ECE} & \textbf{NLL} & \textbf{平均熵} & \textbf{$\hat{\pi}_{(1)}>0.99$} \\
+\midrule
+Whisper-Tiny (Clean) & whisper-tiny.en & Clean & 87.24\% & 97.16\% & 0.0140 & 0.4967 & 0.0487 & 35.36\% \\
+Whisper-Base (Clean) & whisper-base.en & Clean & 87.56\% & 97.76\% & 0.0228 & 0.4550 & 0.0428 & 40.36\% \\
+Whisper-Base (SNR 10 dB) & whisper-base.en & 10 dB & 83.92\% & 96.48\% & 0.0186 & 0.6116 & 0.0668 & 30.80\% \\
+Whisper-Base (SNR 5 dB) & whisper-base.en & 5 dB & 78.92\% & 94.08\% & 0.0276 & 0.8534 & 0.0937 & 21.60\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Whisper 大词表匹配声学环境共形候选词集剪枝对比（10 种子均值；$^*$ 表示相对 SAPS 达 $p<0.05$；加粗为排序类方法各组最优值）}
+\label{tab:asr_matched}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{声学设置与 $\alpha$} & \textbf{方法} & \textbf{Cov} & \textbf{APSS} & \textbf{剪枝率} & \textbf{$P_{90}$} & \textbf{ESCV} & \textbf{$\text{WCCG}_{\text{conf}}$} & \textbf{单元素率} & \textbf{$\text{HC}_{\text{sing}}$} \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Whisper-Base (Clean)\\$\alpha = 0.10$}}
+ & LAC & 0.8967 & 1.058 & 99.9980\% & 1.3 & 0.0526 & 0.346 & 92.61\% & 100.0\% \\
+ & APS & 0.8998 & 36.367 & 99.9299\% & 3.0 & 0.0254 & 0.055 & 73.02\% & 91.3\% \\
+ & RAPS & 0.8989 & 1.207 & 99.9977\% & 2.0 & 0.2315 & 0.218 & 79.25\% & 96.2\% \\
+ & SAPS & 0.8991 & 1.166 & 99.9978\% & 2.0 & 0.1447 & 0.224 & 82.07\% & 96.8\% \\
+ & RC-MEA-SAPS & 0.9000 & 1.167 & 99.9978\% & 2.0 & 0.1687 & \textbf{0.214} & 82.46\% & \textbf{96.9\%} \\
+ & ConfTS-RC-MEA & 0.8945 & \textbf{1.133}$^*$ & \textbf{99.9978\%} & \textbf{1.8} & \textbf{0.1331} & 0.245 & \textbf{86.93\%}$^*$ & 96.4\% \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{Whisper-Tiny (Clean)\\$\alpha = 0.05$}}
+ & APS & 0.9524 & 156.345 & 99.6985\% & 14.5 & 0.0671 & 0.034 & 64.04\% & 96.3\% \\
+ & RAPS & 0.9504 & 2.049 & 99.9960\% & \textbf{3.5} & 0.1533 & 0.092 & 48.65\% & 78.1\% \\
+ & SAPS & 0.9523 & 2.080 & 99.9960\% & 5.1 & 0.1469 & \textbf{0.083} & 55.09\% & 83.7\% \\
+ & RC-MEA-SAPS & 0.9514 & 1.942$^*$ & \textbf{99.9963\%} & 4.2 & \textbf{0.1159} & 0.086 & \textbf{60.99\%}$^*$ & \textbf{88.2\%}$^*$ \\
+ & ConfTS-RC-MEA & 0.9522 & \textbf{1.935}$^*$ & \textbf{99.9963\%} & 4.2 & 0.1397 & 0.089 & 60.64\% & 86.2\% \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{Whisper-Base (SNR 10dB)\\$\alpha = 0.10$}}
+ & APS & 0.9049 & 95.650 & 99.8156\% & 10.9 & 0.0634 & 0.050 & 65.58\% & 90.4\% \\
+ & RAPS & 0.8976 & 1.392 & 99.9973\% & 2.2 & 0.2566 & 0.251 & 70.07\% & \textbf{97.6\%} \\
+ & SAPS & 0.8967 & 1.372 & 99.9974\% & 2.4 & 0.2274 & 0.257 & 69.78\% & 94.6\% \\
+ & RC-MEA-SAPS & 0.8972 & \textbf{1.360} & \textbf{99.9974\%} & \textbf{2.1} & 0.2294 & 0.256 & \textbf{71.40\%} & 95.2\% \\
+ & ConfTS-RC-MEA & 0.8982 & 1.399 & 99.9973\% & \textbf{2.1} & \textbf{0.1812} & \textbf{0.238} & 70.35\% & 90.1\% \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Whisper-Base (SNR 5dB)\\$\alpha = 0.05$}}
+ & LAC & 0.9526 & 3.672 & 99.9929\% & 8.5 & 0.1624 & 0.177 & 34.71\% & 99.1\% \\
+ & APS & 0.9543 & 543.920 & 98.9513\% & 1195.3 & 0.0832 & 0.032 & 50.09\% & 96.2\% \\
+ & RAPS & 0.9529 & 5.103 & 99.9902\% & 12.0 & 0.1515 & 0.144 & 27.91\% & \textbf{75.3\%} \\
+ & SAPS & 0.9564 & 5.203 & 99.9900\% & 13.2 & 0.1696 & \textbf{0.132} & 27.80\% & 64.9\% \\
+ & RC-MEA-SAPS & 0.9553 & 4.559$^*$ & 99.9912\% & \textbf{11.7} & 0.1439 & 0.133 & \textbf{30.66\%} & 74.3\% \\
+ & ConfTS-RC-MEA & 0.9546 & \textbf{4.525}$^*$ & \textbf{99.9913\%} & 12.0 & \textbf{0.1389} & 0.135 & 28.54\% & 66.6\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig6_speech_asr_extension.pdf}
+\caption{Whisper 大词表共形候选词集剪枝对比：（a）多声学设置下的 APSS；（b）效率与条件覆盖权衡；（c）未重校准跨信噪比声学漂移覆盖衰减轨迹。}
+\label{fig:speech_asr}
+\end{figure}
+
+全部 72 组匹配配置的经验覆盖率与理论目标的偏差均在 $[-0.0060, +0.0066]$ 之内。在 $K = 51{,}864$ 维度上，APS 出现严重的集合膨胀，干净语音 Whisper-Base、$\alpha=0.10$ 下 APSS 为 $36.37$，SNR 10 dB 下升至 $95.65$，SNR 5 dB、$\alpha=0.05$ 下更达到 $543.92$、$P_{90}$ 达 $1{,}195.3$；而排位共形方法将词表剪枝率推进至 $99.990\%$ 至 $99.998\%$。在强噪声与高置信要求下，RC-MEA-SAPS 较原版 SAPS 的改进尤为明显：在 Whisper-Tiny Clean、$\alpha=0.05$ 下，APSS 由 $2.080$ 降至 $1.942$，$p=0.0078$，单元素率提升 $5.9$ 个百分点，$p=0.0039$；在 SNR 5 dB、$\alpha=0.05$ 下，APSS 降低 $12.4\%$、ESCV 降低 $15.2\%$、$\text{HC}_{\text{sing}}$ 提高 $9.4$ 个百分点，ConfTS-RC-MEA-SAPS 进一步将 APSS 与 ESCV 压低至 $4.525$ 与 $0.1389$。此外，与过自信视觉网络学得大于 1 的升温参数 $T^* \approx 1.35\text{--}2.00$ 相反，初始校准良好的 Whisper 在 $\alpha=0.10$ 下学得小于 1 的锐化参数 $T^* \approx 0.645\text{--}0.795$，在匹配域内进一步提升了单元素解码率并降低了 ESCV。
+
+\subsubsection{跨信噪比声学漂移鲁棒性}
+
+表~\ref{tab:asr_shift} 给出了仅在 Whisper-Base Clean 上调优并校准分位数、直接迁移至 SNR 5 dB 含噪测试集时的结果。强声学漂移下，LAC 的覆盖率降至 $0.8129$，$\text{WCCG}_{\text{conf}}$ 升至 $0.678$；APS 虽然维持了较高覆盖，但预测集宽度分别扩大至 $215.07$ 与 $673.43$。保留原始温度尺度的 RC-MEA-SAPS 在 $1.385$ 与 $2.531$ 的窄宽度下维持了 $0.8521$ 与 $0.9253$ 的覆盖率，并在 $\alpha=0.10$ 下将漂移 ESCV 与 SSCV 较 SAPS 分别降低 $15.1\%$ 与 $25.4\%$；而在 Clean 上学得锐化温度的 ConfTS-RC-MEA-SAPS 虽然宽度更窄，但在未见强噪声漂移时覆盖率多下降了约 $1.3$ 个百分点。因此，匹配环境或可定期重校准场景适合选用 ConfTS-RC-MEA-SAPS，面临未知强噪声漂移时则宜保留原始概率尺度的 RC-MEA-SAPS。
+
+\begin{table}[htbp]
+\centering
+\caption{跨信噪比声学漂移测试（仅 Clean 校准并迁移至 SNR 5 dB 盲测，10 种子均值）}
+\label{tab:asr_shift}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{漂移条件} & \textbf{方法} & \textbf{Cov} & \textbf{APSS} & \textbf{剪枝率} & \textbf{$P_{90}$} & \textbf{ESCV} & \textbf{SSCV} & \textbf{$\text{WCCG}_{\text{conf}}$} & \textbf{单元素率} \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Clean $\to$ SNR 5dB\\$\alpha = 0.10$}}
+ & LAC & 0.8129 & 1.048 & 99.9980\% & 1.3 & 0.1086 & 0.1130 & 0.678 & 86.46\% \\
+ & APS & 0.9158 & 215.070 & 99.5853\% & 139.8 & 0.0493 & 0.0421 & 0.034 & 56.52\% \\
+ & RAPS & 0.8633 & 1.548 & 99.9970\% & 2.9 & \textbf{0.3195} & 0.3575 & \textbf{0.330} & 63.68\% \\
+ & SAPS & 0.8524 & 1.377 & 99.9973\% & 2.3 & 0.4245 & 0.2762 & 0.407 & 68.27\% \\
+ & RC-MEA-SAPS & 0.8521 & 1.385 & 99.9973\% & \textbf{2.1} & 0.3604 & \textbf{0.2061} & 0.396 & 68.59\% \\
+ & ConfTS-RC-MEA & 0.8388 & \textbf{1.295} & \textbf{99.9975\%} & 2.2 & 0.3643 & 0.2569 & 0.408 & \textbf{77.74\%} \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Clean $\to$ SNR 5dB\\$\alpha = 0.05$}}
+ & LAC & 0.8975 & 1.640 & 99.9968\% & 3.1 & 0.2883 & 0.2487 & 0.405 & 60.33\% \\
+ & APS & 0.9613 & 673.426 & 98.7016\% & 1754.1 & 0.0558 & 0.0253 & 0.024 & 48.23\% \\
+ & RAPS & 0.9279 & 3.015 & 99.9942\% & 6.9 & \textbf{0.1809} & \textbf{0.2387} & \textbf{0.209} & 38.29\% \\
+ & SAPS & 0.9256 & \textbf{2.500} & \textbf{99.9952\%} & \textbf{5.8} & 0.3435 & 0.2438 & 0.245 & 48.06\% \\
+ & RC-MEA-SAPS & 0.9253 & 2.531 & 99.9951\% & 6.1 & 0.3380 & 0.2671 & 0.236 & \textbf{49.58\%} \\
+ & ConfTS-RC-MEA & 0.9252 & 2.550 & 99.9951\% & 6.1 & 0.3248 & 0.2562 & 0.242 & 47.54\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==================== 第 7 章 ====================
+\section{结论、局限性与未来展望}
+
+本文围绕 ICML 2024 论文 SAPS 完成了理论推导、视觉基准复现、压力测试、单元素坍缩机理诊断、多路线改进与大词表语音识别跨领域拓展。实验与理论证明表明，所提出的 RC-MEA-SAPS 及温度协同版本 ConfTS-RC-MEA-SAPS 在严格保持有限样本覆盖保证的前提下有效解除了高过自信网络上的单元素坍缩，在 CIFAR-100 11 方法基准和 Whisper 51,864 维大词表剪枝任务上均取得了优于原版 SAPS 的效率与条件覆盖均衡表现。本研究的全部实验源码、配置文件、自动化测试与报告构建脚本均已整理开源至 GitHub 仓库（\url{https://github.com/KeZhong214/saps-conformal-asr}）。
+
+本工作在三个方向上仍有深化空间：其一，当前 ASR 实验在词元步层面严格满足话语级可交换性，后续可结合自适应共形推理向整句自回归轨迹级联合覆盖拓展；其二，针对强分布漂移，可引入基于测试时信噪比估计的加权共形预测或滑动窗口在线分位数更新；其三，在小样本受限条件下，可结合参数调优偏差缩放理论\upcite{zeng2025parametric}探索更节省样本的交叉共形超参数估计方式。
+
+% ==================== 参考文献 ====================
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{guo2017calibration}
+Guo C, Pleiss G, Sun Y, et al. On calibration of modern neural networks[C]//Proceedings of the 34th International Conference on Machine Learning (ICML). PMLR, 2017, 70: 1321-1330.
+
+\bibitem{vovk2005algorithmic}
+Vovk V, Gammerman A, Shafer G. Algorithmic learning in a random world[M]. New York: Springer, 2005.
+
+\bibitem{lei2018distribution}
+Lei J, G'Sell M, Rinaldo A, et al. Distribution-free predictive inference for regression[J]. Journal of the American Statistical Association, 2018, 113(523): 1094-1111.
+
+\bibitem{sadinle2019least}
+Sadinle M, Lei J, Wasserman L. Least ambiguous set-valued classifiers with bounded error levels[J]. Journal of the American Statistical Association, 2019, 114(525): 223-234.
+
+\bibitem{romano2020classification}
+Romano Y, Sesia M, Cand{\`e}s E J. Classification with valid and adaptive coverage[C]//Advances in Neural Information Processing Systems (NeurIPS). 2020, 33: 3581-3591.
+
+\bibitem{angelopoulos2021uncertainty}
+Angelopoulos A N, Bates S, Malik J, et al. Uncertainty sets for image classifiers using conformal prediction[C]//International Conference on Learning Representations (ICLR). 2021.
+
+\bibitem{huang2024conformal}
+Huang J, Xi H, Zhang L, et al. Conformal prediction for deep classifier via label ranking[C]//Proceedings of the 41st International Conference on Machine Learning (ICML). PMLR, 2024, 235: 20331-20347.
+
+\bibitem{xi2025confts}
+Xi H, Huang J, Liu K, et al. Does confidence calibration improve conformal prediction?[J]. Transactions on Machine Learning Research, 2025.
+
+\bibitem{peters2019sparse}
+Peters B, Niculae V, Martins A F T. Sparse sequence-to-sequence models[C]//Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL). 2019: 1504-1519.
+
+\bibitem{campos2025sparse}
+Campos M M, C{\'a}lem J, Sklaviadis S, et al. Sparse activations as conformal predictors[C]//Proceedings of the 28th International Conference on Artificial Intelligence and Statistics (AISTATS). PMLR, 2025, 258: 2674-2682.
+
+\bibitem{ding2023class}
+Ding T, Angelopoulos A N, Bates S, et al. Class-conditional conformal prediction with many classes[C]//Advances in Neural Information Processing Systems (NeurIPS). 2023, 36: 64555-64576.
+
+\bibitem{liu2025cadapter}
+Liu K, Zeng H, Huang J, et al. C-Adapter: Adapting deep classifiers for efficient conformal prediction sets[C]//Proceedings of the 28th European Conference on Artificial Intelligence (ECAI). 2025: 3379-3386.
+
+\bibitem{zeng2025parametric}
+Zeng H, Liu K, Jing B, et al. Parametric scaling law of tuning bias in conformal prediction[C]//Proceedings of the 42nd International Conference on Machine Learning (ICML). PMLR, 2025, 267: 74133-74156.
+
+\bibitem{radford2023robust}
+Radford A, Kim J W, Xu T, et al. Robust speech recognition via large-scale weak supervision[C]//Proceedings of the 40th International Conference on Machine Learning (ICML). PMLR, 2023, 202: 28492-28518.
+
+\bibitem{leviathan2023fast}
+Leviathan Y, Kalman M, Matias Y. Fast inference from transformers via speculative decoding[C]//Proceedings of the 40th International Conference on Machine Learning (ICML). PMLR, 2023, 202: 19274-19286.
+
+\bibitem{panayotov2015librispeech}
+Panayotov V, Chen G, Povey D, et al. LibriSpeech: An ASR corpus based on public domain audio books[C]//2015 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP). IEEE, 2015: 5206-5210.
+
+\end{thebibliography}
+
+% ==================== 附录 ====================
+\appendix
+\section{报告附件目录与开源代码说明}
+本项目完整源码、实验脚本、配置文件、单元测试、汇总实验结果及双轨报告已整理开源至 GitHub 仓库：\url{https://github.com/KeZhong214/saps-conformal-asr}，随电子版提交的本地附件同步归档于 \texttt{attachments/}：
+\begin{itemize}
+\item \texttt{attachments/code/}：完整可复现源码、$K=51{,}864$ CUDA 精确求解器、5 轮实验驱动脚本、30 项全通过单元测试以及一键入口 \texttt{run\_all.py} 与 \texttt{REPRODUCIBILITY.md}。
+\item \texttt{attachments/agent\_transcripts/}：经自动路径与密钥脱敏处理的主控规划、Helium 实验执行与 Carbon 科学审计完整协作记录。
+\item \texttt{attachments/workflows\_and\_skills/}：本项目沉淀的 \texttt{workflow\_carbon\_helium.yaml} 迭代门控工作流及两套可复用工程技能 \texttt{ccfa-repro-innovator}、\texttt{dual-track-academic-reporter}。
+\end{itemize}
+
+\section{多智能体迭代质量审计记录}
+表~\ref{tab:audit_ledger} 整理了 Rounds 01--05 中独立 Carbon 科学审计拦截并推动修正的关键方法学问题，确保全部实验数据满足零泄漏与数值精确要求。
+
+\begin{table}[htbp]
+\centering
+\caption{Rounds 01--05 Carbon-Helium 多智能体质量审计修正记录}
+\label{tab:audit_ledger}
+\small
+\begin{tabularx}{\textwidth}{c l X X}
+\toprule
+\textbf{轮次} & \textbf{研究阶段} & \textbf{独立审计发现的主要问题} & \textbf{修正措施与复审结论} \\
+\midrule
+01 & 视觉主复现 & 初版 ESCV 未分离空集层 $j=0$，空集零覆盖率会干扰非空规模层指标 & 按 ICML 2024 定义仅在 $j \ge 1$ 上计算 ESCV 并单列 Empty 率；复审通过 \\
+02 & 温度与失真压测 & 初版 SAPS 调优网格偏窄，高温度下存在边界截断风险 & 统一扩展为 12 点对称对数网格 $\lambda \in [0.002, 0.50]$；复审通过 \\
+03 & 坍缩诊断与消融 & 内部对半划分样本量减半，固定阈值易使内折 ESCV 退化；坍缩判据漏计 $\phi_\gamma^{\max}$ & 按内折样本比例缩放最小分层阈值并引入尾层合并；补全严格坍缩检验；复审通过 \\
+04 & 11 方法基准对比 & ConfTS 改变测试集 $\hat{\pi}_{(1)}$ 分布，导致 $\text{WCCG}_{\text{conf}}$ 与 $\text{HC}_{\text{sing}}$ 基准漂移 & 强制全部方法统一在未缩放原始 $T=1.0$ 概率 $\hat{\pi}_{(1)}^{\text{raw}}$ 上评估；复审通过 \\
+05 & Whisper ASR 拓展 & 核查话语级可交换性、零 Top-$M$ 截断精确求解与数值精度 & 每条独立话语抽取 1 个确定词法位；FP64 秩求解器与稠密 NumPy 误差小于 $10^{-12}$；30 项测试全通，复审通过 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

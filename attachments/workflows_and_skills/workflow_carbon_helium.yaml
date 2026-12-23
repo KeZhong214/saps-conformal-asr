@@ -1,0 +1,74 @@
+project:
+  name: "机器学习期末报告：基于标签排序的深度分类器共形预测（SAPS）复现与改进研究"
+  root: "."
+  target_paper:
+    title: "Conformal Prediction for Deep Classifier via Label Ranking"
+    method: "SAPS (Sorted Adaptive Prediction Sets)"
+    authors: "Jianguo Huang, Huajun Xi, Linjun Zhang, Huaxiu Yao, Yue Qiu, Hongxin Wei"
+    venue: "ICML 2024 (CCF-A)"
+    arxiv_id: "2310.06430"
+    official_repo: "https://github.com/ml-stat-Sustech/conformal_prediction_via_label_ranking"
+
+agents:
+  lead_architect_and_auditor:
+    model: "Gemini Carbon (High)"
+    subagent_type: "carbon_scientific_auditor"
+    responsibilities:
+      - "CCF-A 论文调研、数学公式核验与选题矩阵制定"
+      - "签发结构化实验任务书（task_books/round_0k_*.md）"
+      - "审计 Helium 回传的 JSON 指标、切分卫生（无校准泄漏）、统计显著性与图表质量"
+      - "在关键节点向用户汇报并确认核心结论"
+  experimental_executor:
+    model: "Gemini Helium (High)"
+    subagent_type: "helium_experimenter"
+    responsibilities:
+      - "严格按照任务书编写模块化代码（src/）与单元测试（tests/）"
+      - "在本地 RTX 5070 (8GB VRAM) 与多核 CPU 上运行真实多随机种子实验"
+      - "生成色盲友好且兼容灰度打印的双格式图表（300 DPI PNG + 矢量 PDF）与 CSV 表格"
+      - "输出结构化反馈报告（task_books/feedback_round_0k.json）"
+
+workflow_stages:
+  - stage: "Stage 1: Scaffolding & Custom Skills"
+    owner: "coordinator"
+    outputs:
+      - "configs/workflow_carbon_helium.yaml"
+      - "configs/experiment_config.yaml"
+      - ".agents/skills/ccfa-repro-innovator/SKILL.md"
+      - ".agents/skills/dual-track-academic-reporter/SKILL.md"
+  - stage: "Stage 2A: Round 1 Reproduction Loop"
+    owner: "helium_experimenter -> carbon_scientific_auditor"
+    task_book: "task_books/round_01_reproduction.md"
+    feedback: "task_books/feedback_round_01.json"
+    gates:
+      - "10 个独立随机种子覆盖率落入 1-alpha 有限样本理论区间"
+      - "在 CIFAR-100 失校准深度分类器上复现 SAPS 相比 APS 显著压缩平均预测集规模（APSS）并改善 ESCV"
+      - "单元测试全部通过（含分位数边界、零泄漏切分与分数区间连续性）"
+  - stage: "Stage 2B: Round 2 Improvement & Extension Loop"
+    owner: "helium_experimenter -> carbon_scientific_auditor"
+    task_book: "task_books/round_02_improvement.md"
+    feedback: "task_books/feedback_round_02.json"
+    gates:
+      - "MEA-SAPS(beta=0, gamma=0) 与 SAPS 严格数学等价（误差 < 1e-7）"
+      - "完成完整消融实验（Margin-only / Entropy-only / Full MEA-SAPS）与配对 Wilcoxon 检验"
+      - "完成温度失校准谱 + 图像失真偏移 + 多分类表格（LightGBM vs MLP）跨范式拓展实验"
+  - stage: "Checkpoint 2: User Experimental Sign-Off"
+    owner: "human_in_the_loop"
+    gate: "用户确认核心复现表格、改进算法增益与可视化图表"
+  - stage: "Stage 3: Dual-Track Academic Report Drafting & Quality Audit"
+    owner: "carbon_lead + dual-track-academic-reporter"
+    deliverables:
+      - "reports/full_electronic/report_full.docx"
+      - "reports/full_electronic/report_full.pdf"
+      - "reports/full_electronic/report_full.md"
+      - "reports/print_10pages/report_print_10p.pdf"
+      - "reports/print_10pages/report_print_10p.docx"
+    gates:
+      - "零生活化比喻、首次出现严格遵循 英文原术语（中文释义）、无 AI 套话"
+      - "纸质版排除封面后正文与参考文献严格 <= 10 页（目标 8-9 页）"
+      - "PyMuPDF 逐页渲染视觉巡检通过"
+  - stage: "Stage 4: Submission Attachment Packaging"
+    owner: "coordinator"
+    deliverables:
+      - "attachments/code/"
+      - "attachments/agent_transcripts/"
+      - "attachments/workflows_and_skills/"

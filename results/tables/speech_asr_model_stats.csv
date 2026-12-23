@@ -1,0 +1,5 @@
+setting_key,display_name,model_id,snr_db,n_utterances,vocab_size,top1_acc,top5_acc,ece,nll,mean_norm_entropy,pct_p1_gt_99,pct_p1_gt_90
+whisper_tiny_clean,Whisper-Tiny (Clean),openai/whisper-tiny.en,clean,2500,51864,0.8724,0.9716,0.014039512764677402,0.4966985924138703,0.04870193854587989,35.36,70.8
+whisper_base_clean,Whisper-Base (Clean),openai/whisper-base.en,clean,2500,51864,0.8756,0.9776,0.022810173220798126,0.45497242218027156,0.04282672126265848,40.36,73.56
+whisper_base_snr10,Whisper-Base (SNR 10dB),openai/whisper-base.en,10.0,2500,51864,0.8392,0.9648,0.01862802537159114,0.6116179217274871,0.06683594443968786,30.8,64.60000000000001
+whisper_base_snr5,Whisper-Base (SNR 5dB),openai/whisper-base.en,5.0,2500,51864,0.7892,0.9408,0.027575801569707212,0.8533684777186794,0.09370105849390424,21.6,54.96

@@ -1,0 +1,30 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Large auto-downloaded datasets, checkpoints & cached logits (~2.1 GB; auto-recreated by src/data/)
+data/
+
+# LaTeX auxiliary build outputs
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+reports/full_electronic/report_full.pdf
+reports/print_10pages/report_print_10p.pdf
+
+# Office & OS temporary files
+~$*
+.DS_Store
+Thumbs.db

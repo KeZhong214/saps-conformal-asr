@@ -1,0 +1,387 @@
+{
+  "round": 4,
+  "audit_revision": "round_04.1",
+  "task_book": "task_books/round_04_deep_research_improvements.md",
+  "executor_model": "Gemini Helium (High)",
+  "status": "completed",
+  "environment": {
+    "python": "3.14.4",
+    "torch": "2.11.0+cu128",
+    "device": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "artifacts_produced": [
+    "src/conformal/scores.py",
+    "src/conformal/advanced_methods.py",
+    "src/experiments/run_round4_multi_route.py",
+    "src/visualization/plot_round4.py",
+    "tests/test_conformal.py",
+    "results/raw_runs/round4_per_seed.csv",
+    "results/tables/round4_multi_route_comparison.csv",
+    "results/tables/round4_wilcoxon_vs_saps.csv",
+    "results/figures/fig7_deep_research_multi_route_benchmark.png",
+    "results/figures/fig7_deep_research_multi_route_benchmark.pdf"
+  ],
+  "key_metrics": {
+    "all_finite_no_nan": true,
+    "raw_pte_reference_enforced_for_all_methods": true,
+    "coverage_minus_target_range_all_rows": [
+      -0.0061,
+      0.0013
+    ],
+    "cifar100_alpha_010_4model_mean": {
+      "LAC": {
+        "coverage": 0.89834,
+        "apss": 2.7074,
+        "escv": 0.17428,
+        "sscv": 0.13305,
+        "wccg_class": 0.17596,
+        "wccg_conf": 0.1192,
+        "highconf_singleton_rate": 0.9668,
+        "empty_rate": 0.0
+      },
+      "APS": {
+        "coverage": 0.89817,
+        "apss": 6.1808,
+        "escv": 0.0928,
+        "sscv": 0.05203,
+        "wccg_class": 0.176,
+        "wccg_conf": 0.0949,
+        "highconf_singleton_rate": 0.9526,
+        "empty_rate": 0.0169
+      },
+      "RAPS": {
+        "coverage": 0.89932,
+        "apss": 2.7479,
+        "escv": 0.25532,
+        "sscv": 0.20882,
+        "wccg_class": 0.18105,
+        "wccg_conf": 0.15655,
+        "highconf_singleton_rate": 0.7332,
+        "empty_rate": 0.00171
+      },
+      "SAPS": {
+        "coverage": 0.89959,
+        "apss": 2.9049,
+        "escv": 0.22333,
+        "sscv": 0.15826,
+        "wccg_class": 0.18795,
+        "wccg_conf": 0.1579,
+        "highconf_singleton_rate": 0.3303,
+        "empty_rate": 0.00052
+      },
+      "MEA-SAPS(eta=0.5)": {
+        "coverage": 0.89934,
+        "apss": 2.8753,
+        "escv": 0.21583,
+        "sscv": 0.15786,
+        "wccg_class": 0.18474,
+        "wccg_conf": 0.14615,
+        "highconf_singleton_rate": 0.3118,
+        "empty_rate": 0.00026
+      },
+      "RC-SAPS": {
+        "coverage": 0.8994,
+        "apss": 2.8256,
+        "escv": 0.21235,
+        "sscv": 0.14824,
+        "wccg_class": 0.18214,
+        "wccg_conf": 0.14475,
+        "highconf_singleton_rate": 0.5118,
+        "empty_rate": 0.00043
+      },
+      "RC-MEA-SAPS": {
+        "coverage": 0.89908,
+        "apss": 2.8295,
+        "escv": 0.20222,
+        "sscv": 0.13886,
+        "wccg_class": 0.18226,
+        "wccg_conf": 0.1332,
+        "highconf_singleton_rate": 0.5255,
+        "empty_rate": 0.00056
+      },
+      "ConfTS-SAPS": {
+        "coverage": 0.89903,
+        "apss": 2.735,
+        "escv": 0.25333,
+        "sscv": 0.17906,
+        "wccg_class": 0.18702,
+        "wccg_conf": 0.18185,
+        "highconf_singleton_rate": 0.5611,
+        "empty_rate": 0.00126
+      },
+      "Entmax-SAPS": {
+        "coverage": 0.89846,
+        "apss": 3.1554,
+        "escv": 0.28376,
+        "sscv": 0.19617,
+        "wccg_class": 0.1958,
+        "wccg_conf": 0.1981,
+        "highconf_singleton_rate": 0.2538,
+        "empty_rate": 0.00053
+      },
+      "Clustered-SAPS": {
+        "coverage": 0.90019,
+        "apss": 3.0325,
+        "escv": 0.19482,
+        "sscv": 0.13403,
+        "wccg_class": 0.18172,
+        "wccg_conf": 0.154,
+        "highconf_singleton_rate": 0.3477,
+        "empty_rate": 0.0011
+      },
+      "ConfTS-RC-MEA-SAPS": {
+        "coverage": 0.89963,
+        "apss": 2.7302,
+        "escv": 0.23131,
+        "sscv": 0.16307,
+        "wccg_class": 0.18253,
+        "wccg_conf": 0.16035,
+        "highconf_singleton_rate": 0.6027,
+        "empty_rate": 0.00021
+      }
+    },
+    "cifar100_alpha_005_4model_mean": {
+      "LAC": {
+        "coverage": 0.94911,
+        "apss": 5.8086,
+        "escv": 0.09426,
+        "sscv": 0.04278,
+        "wccg_class": 0.14004,
+        "wccg_conf": 0.03695,
+        "highconf_singleton_rate": 0.8224,
+        "empty_rate": 0.0
+      },
+      "APS": {
+        "coverage": 0.94857,
+        "apss": 11.5918,
+        "escv": 0.06941,
+        "sscv": 0.02755,
+        "wccg_class": 0.1377,
+        "wccg_conf": 0.0494,
+        "highconf_singleton_rate": 0.8858,
+        "empty_rate": 0.00556
+      },
+      "RAPS": {
+        "coverage": 0.94882,
+        "apss": 5.7864,
+        "escv": 0.14798,
+        "sscv": 0.08989,
+        "wccg_class": 0.13664,
+        "wccg_conf": 0.07325,
+        "highconf_singleton_rate": 0.4021,
+        "empty_rate": 0.0004
+      },
+      "SAPS": {
+        "coverage": 0.94922,
+        "apss": 6.2748,
+        "escv": 0.13755,
+        "sscv": 0.07422,
+        "wccg_class": 0.14064,
+        "wccg_conf": 0.0743,
+        "highconf_singleton_rate": 0.0666,
+        "empty_rate": 0.00017
+      },
+      "MEA-SAPS(eta=0.5)": {
+        "coverage": 0.94861,
+        "apss": 6.1113,
+        "escv": 0.13037,
+        "sscv": 0.07204,
+        "wccg_class": 0.14555,
+        "wccg_conf": 0.0704,
+        "highconf_singleton_rate": 0.0555,
+        "empty_rate": 2e-05
+      },
+      "RC-SAPS": {
+        "coverage": 0.9492,
+        "apss": 5.8517,
+        "escv": 0.12616,
+        "sscv": 0.06447,
+        "wccg_class": 0.14103,
+        "wccg_conf": 0.0687,
+        "highconf_singleton_rate": 0.1751,
+        "empty_rate": 0.0
+      },
+      "RC-MEA-SAPS": {
+        "coverage": 0.94929,
+        "apss": 5.8817,
+        "escv": 0.12102,
+        "sscv": 0.05825,
+        "wccg_class": 0.14053,
+        "wccg_conf": 0.0626,
+        "highconf_singleton_rate": 0.1973,
+        "empty_rate": 0.0
+      },
+      "ConfTS-SAPS": {
+        "coverage": 0.94876,
+        "apss": 5.8433,
+        "escv": 0.14989,
+        "sscv": 0.09833,
+        "wccg_class": 0.14158,
+        "wccg_conf": 0.07945,
+        "highconf_singleton_rate": 0.1988,
+        "empty_rate": 0.00061
+      },
+      "Entmax-SAPS": {
+        "coverage": 0.94924,
+        "apss": 8.4425,
+        "escv": 0.07082,
+        "sscv": 0.04956,
+        "wccg_class": 0.14728,
+        "wccg_conf": 0.1419,
+        "highconf_singleton_rate": 0.0,
+        "empty_rate": 0.0
+      },
+      "Clustered-SAPS": {
+        "coverage": 0.94928,
+        "apss": 6.4608,
+        "escv": 0.12312,
+        "sscv": 0.06371,
+        "wccg_class": 0.13887,
+        "wccg_conf": 0.0733,
+        "highconf_singleton_rate": 0.0903,
+        "empty_rate": 0.00019
+      },
+      "ConfTS-RC-MEA-SAPS": {
+        "coverage": 0.94927,
+        "apss": 5.6209,
+        "escv": 0.11876,
+        "sscv": 0.07266,
+        "wccg_class": 0.14197,
+        "wccg_conf": 0.06125,
+        "highconf_singleton_rate": 0.2961,
+        "empty_rate": 0.00014
+      }
+    },
+    "cifar10_alpha_010_4model_mean": {
+      "LAC": {
+        "coverage": 0.89891,
+        "apss": 0.923,
+        "escv": 0.0,
+        "sscv": 0.0036,
+        "wccg_class": 0.11234,
+        "wccg_conf": 0.72785,
+        "highconf_singleton_rate": 0.9993,
+        "empty_rate": 0.07699
+      },
+      "APS": {
+        "coverage": 0.9003,
+        "apss": 0.9943,
+        "escv": 0.04931,
+        "sscv": 0.03229,
+        "wccg_class": 0.04716,
+        "wccg_conf": 0.138,
+        "highconf_singleton_rate": 0.9344,
+        "empty_rate": 0.06029
+      },
+      "RAPS": {
+        "coverage": 0.89972,
+        "apss": 0.9722,
+        "escv": 0.08185,
+        "sscv": 0.08395,
+        "wccg_class": 0.05471,
+        "wccg_conf": 0.20585,
+        "highconf_singleton_rate": 0.9415,
+        "empty_rate": 0.05364
+      },
+      "SAPS": {
+        "coverage": 0.89962,
+        "apss": 0.9706,
+        "escv": 0.08575,
+        "sscv": 0.08551,
+        "wccg_class": 0.05533,
+        "wccg_conf": 0.20865,
+        "highconf_singleton_rate": 0.9417,
+        "empty_rate": 0.05343
+      },
+      "MEA-SAPS(eta=0.5)": {
+        "coverage": 0.90003,
+        "apss": 0.9797,
+        "escv": 0.07046,
+        "sscv": 0.06144,
+        "wccg_class": 0.05261,
+        "wccg_conf": 0.18445,
+        "highconf_singleton_rate": 0.9394,
+        "empty_rate": 0.05556
+      },
+      "RC-SAPS": {
+        "coverage": 0.89983,
+        "apss": 0.9772,
+        "escv": 0.07213,
+        "sscv": 0.06869,
+        "wccg_class": 0.05333,
+        "wccg_conf": 0.18985,
+        "highconf_singleton_rate": 0.9398,
+        "empty_rate": 0.05518
+      },
+      "RC-MEA-SAPS": {
+        "coverage": 0.90001,
+        "apss": 0.9798,
+        "escv": 0.07047,
+        "sscv": 0.06106,
+        "wccg_class": 0.05256,
+        "wccg_conf": 0.18385,
+        "highconf_singleton_rate": 0.9393,
+        "empty_rate": 0.05565
+      },
+      "ConfTS-SAPS": {
+        "coverage": 0.89939,
+        "apss": 0.9617,
+        "escv": 0.09625,
+        "sscv": 0.09421,
+        "wccg_class": 0.06014,
+        "wccg_conf": 0.2546,
+        "highconf_singleton_rate": 0.9468,
+        "empty_rate": 0.05101
+      },
+      "Entmax-SAPS": {
+        "coverage": 0.89987,
+        "apss": 0.9589,
+        "escv": 0.05847,
+        "sscv": 0.05909,
+        "wccg_class": 0.06127,
+        "wccg_conf": 0.27155,
+        "highconf_singleton_rate": 0.9493,
+        "empty_rate": 0.04945
+      },
+      "Clustered-SAPS": {
+        "coverage": 0.89921,
+        "apss": 0.9705,
+        "escv": 0.08518,
+        "sscv": 0.08475,
+        "wccg_class": 0.05147,
+        "wccg_conf": 0.20845,
+        "highconf_singleton_rate": 0.9413,
+        "empty_rate": 0.05375
+      },
+      "ConfTS-RC-MEA-SAPS": {
+        "coverage": 0.89948,
+        "apss": 0.9635,
+        "escv": 0.08934,
+        "sscv": 0.08587,
+        "wccg_class": 0.05968,
+        "wccg_conf": 0.2491,
+        "highconf_singleton_rate": 0.9463,
+        "empty_rate": 0.05154
+      }
+    },
+    "wilcoxon_sig_counts_vs_saps_cifar100": {
+      "MEA-SAPS(eta=0.5)": 9,
+      "RC-SAPS": 12,
+      "RC-MEA-SAPS": 17,
+      "ConfTS-SAPS": 22,
+      "Entmax-SAPS": 32,
+      "Clustered-SAPS": 19,
+      "ConfTS-RC-MEA-SAPS": 20
+    }
+  },
+  "unit_test_summary": {
+    "passed": 29,
+    "failed": 0
+  },
+  "anomalies_or_notes": [
+    "Round 04.1 [B1] resolved: ConfTS-SAPS and ConfTS-RC-MEA-SAPS now pass unmodified raw pte to compute_extra_metrics so highconf_singleton_rate (pi_(1)>0.99) and WCCG_conf evaluate the EXACT same test-sample subsets across all 11 methods (keeping pc_ts/pte_ts inside prediction-set fitting).",
+    "Exact partition invariant assertion (hc_sing + hc_ge2 + hc_empty == 1 within 1e-12) enforced in compute_extra_metrics and unit-tested.",
+    "Fig 7 Panel (a) updated to show all 8 SAPS-family routes including RC-MEA-SAPS consistently across Panels (a), (b), and (c). Visually verified via read_file.",
+    "Corrected CIFAR-100 @ alpha=0.10 numbers: ConfTS-SAPS WCCG_conf improved 0.2077->0.1819, HC_sing=0.561 (+70.0% vs SAPS 0.330); ConfTS-RC-MEA-SAPS WCCG_conf improved 0.1835->0.1604, HC_sing=0.603 (+82.7% vs SAPS 0.330), APSS=2.730 (beats RAPS 2.748). At alpha=0.05: ConfTS-RC-MEA-SAPS APSS=5.621 (beats RAPS 5.786, LAC 5.809, SAPS 6.275), ESCV=0.1188, HC_sing=0.296 (4.4x SAPS 0.067)."
+  ]
+}
