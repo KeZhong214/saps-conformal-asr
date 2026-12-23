@@ -9,7 +9,7 @@ __pycache__/
 .ruff_cache/
 
 # Large auto-downloaded datasets, checkpoints & cached logits (~2.1 GB; auto-recreated by src/data/)
-data/
+/data/
 
 # LaTeX auxiliary build outputs
 *.aux
