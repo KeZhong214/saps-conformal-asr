@@ -34,13 +34,20 @@
 \newtheorem{proposition}{命题}
 \renewcommand{\proofname}{\textbf{证明}}
 
-\linespread{1.24}
+\linespread{1.27}
 \newlength{\ccwd}
 \AtBeginDocument{%
   \settowidth{\ccwd}{汉}%
   \setlength{\parindent}{2\ccwd}%
 }
 \setlength{\parskip}{0.12em}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
 \setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
 \setlength{\floatsep}{7pt plus 2pt minus 2pt}
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
@@ -94,8 +101,8 @@
 {\large\heiti 课程名称：} & \underline{\makebox[7.2cm][c]{\large 机器学习}} \\
 {\large\heiti 学生姓名：} & \underline{\makebox[7.2cm][c]{\large 周航北}} \\
 {\large\heiti 学\qquad 号：} & \underline{\makebox[7.2cm][c]{\large 2026286560251}} \\
-{\large\heiti 学\qquad 院：} & \underline{\makebox[7.2cm][c]{}} \\
-{\large\heiti 任课教师：} & \underline{\makebox[7.2cm][c]{}} \\
+{\large\heiti 学\qquad 院：} & \underline{\makebox[7.2cm][c]{\large 前沿交叉学科研究院}} \\
+{\large\heiti 任课教师：} & \underline{\makebox[7.2cm][c]{\large 袁成}} \\
 {\large\heiti 完成日期：} & \underline{\makebox[7.2cm][c]{\large 2026 年 12 月}} \\
 \end{tabular}
 \vspace*{1.6cm}
@@ -113,9 +120,9 @@
 
 现代深度分类器 $f:\mathcal{X}\to\mathbb{R}^K$ 将输入映射为对数几率向量 $z(x)$，经 Softmax 变换得到估计类别概率 $\hat{\pi}(x)\in\Delta^{K-1}$。Guo 等\upcite{guo2017calibration}的研究表明，随着网络深度增加，点预测准确率虽不断提升，但 Softmax 输出往往偏离真实经验准确率，导致 Expected Calibration Error（期望校准误差，ECE）显著上升。将最大预测概率 $\hat{\pi}_{(1)}(x)$ 划分为 $M$ 个等宽区间 $\{B_m\}_{m=1}^M$，ECE 定义为 $\sum_{m=1}^M \frac{|B_m|}{n}|\operatorname{acc}(B_m)-\operatorname{conf}(B_m)|$。如图~\ref{fig:miscal} 所示，在 CIFAR-100 测试集上，VGG-16-BN 与 ResNet-56 的 Top-1 准确率分别为 $74.00\%$ 与 $72.62\%$，但平均最大预测概率高达 $0.9288$ 与 $0.8680$，ECE 分别达到 $0.1888$ 与 $0.1419$；RepVGG-A2 的校准表现最好，准确率为 $77.50\%$、ECE 仅为 $0.0558$；MobileNetV2 居中，ECE 为 $0.1115$。直接依赖失校准概率或启发式阈值不仅无法给出统计错误率上界，而且尾部微小噪声概率会在多类任务中严重干扰不确定性估计。
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../results/figures/fig1_miscalibration_motivation.pdf}
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig1_miscalibration_motivation.pdf}
 \caption{CIFAR-100 四个异构视觉主干网络的可靠性校准曲线、Top-$k$ 累积命中率与 ECE 对比。}
 \label{fig:miscal}
 \end{figure}
@@ -161,7 +168,7 @@ SAPS 在理论与计算上具有三项优势。第一，相邻位次的得分区
 
 复现实验在 CIFAR-100（$K=100$）与 CIFAR-10（$K=10$）标准测试集上进行，样本总量均为 $N=10{,}000$，涵盖 ResNet-56、VGG-16-BN、RepVGG-A2 与 MobileNetV2 四类异构预训练主干。所有实验运行 10 个随机种子，编号 42 至 51，每种子均严格互斥划分为 $1{,}000$ 个调优样本、$4{,}000$ 个校准样本与 $5{,}000$ 个测试样本。表~\ref{tab:repro} 与图~\ref{fig:repro} 汇总了主复现结果。
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{原论文视觉主复现结果汇总（10 种子均值；加粗为各汇总块每列最优值）}
 \label{tab:repro}
@@ -202,9 +209,9 @@ SAPS 在理论与计算上具有三项优势。第一，相邻位次的得分区
 \end{tabular}}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../results/figures/fig2_repro_saps_main.pdf}
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig2_repro_saps_main.pdf}
 \caption{CIFAR-100 四主干主复现对比与显著性水平 $\alpha \in \{0.05, 0.10, 0.15, 0.20\}$ 覆盖和规模扫描曲线。}
 \label{fig:repro}
 \end{figure}
@@ -215,9 +222,9 @@ SAPS 在理论与计算上具有三项优势。第一，相邻位次的得分区
 
 为验证 SAPS 的尾部稳健性与分布偏移退化边界，我们补充开展了温度扫描与图像失真两项压力测试，结果如图~\ref{fig:stress} 所示。在温度扫描中，对过自信明显的 ResNet-56 与 VGG-16-BN 施加 $T \in \{0.3, 0.5, 1.0, 1.5, 2.5\}$ 以及在调优集上最小化 NLL 拟合的标准温度 $T_{\text{TS}}$，两者 $T_{\text{TS}}$ 分别为 $1.7486$ 和 $2.0134$，可将 ECE 分别压低至 $0.0287$ 与 $0.0413$。随着 $T$ 增大使尾部趋于平坦，APS 的平均规模明显膨胀，ResNet-56 由 $3.099$ 增至 $7.857$，VGG-16-BN 由 $4.487$ 增至 $7.939$；而 SAPS 反而随温度回正稳步收敛，分别降至 $2.964$ 与 $3.364$，在 $T_{\text{TS}}$ 下更降至 $2.918$ 与 $3.276$。在三类 1 至 3 级图像失真偏移测试中，干净校准直接测试失真图像会破坏可交换性，使覆盖率随准确率同步跌落，例如 ResNet-56 在 1 级和 3 级高斯噪声下 SAPS 覆盖率降至 $0.6181$ 与 $0.1162$；当校准集混入失真样本后，覆盖率恢复至 $0.80$ 至 $0.89$，且 SAPS 仍显著压缩集合规模，如 1 级噪声下 RepVGG-A2 的 APSS 为 $14.28$，明显低于 APS 的 $38.65$。
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../results/figures/fig5_stress_temp_and_corruption.pdf}
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig5_stress_temp_and_corruption.pdf}
 \caption{温度缩放压力扫描及三类图像失真分布漂移下 \texttt{clean\_cal} 与 \texttt{mixed\_cal} 校准机制对比。}
 \label{fig:stress}
 \end{figure}
@@ -236,9 +243,9 @@ SAPS 在理论与计算上具有三项优势。第一，相邻位次的得分区
 
 这一退化由过自信概率分布与常数步长结构共同诱发。高过自信网络令大量错分样本也带有接近 $1$ 的首位概率，其真实标签处于 $o\ge 2$，从而把校准分位数 $\hat{q}_{1-\alpha}$ 推高到 $1+\lambda$ 之上；由于 SAPS 对全体样本施加相同的步长 $\lambda$，高置信度样本的第 2 候选得分上限被限制在 $1+\lambda$ 以下，无法越过阈值。如图~\ref{fig:diag} 所示，该条件在 VGG-16-BN 的 $80\%$ 种子与 ResNet-56 的 $50\%$ 种子中触发，一方面导致高置信度层 $96.9\%$ 与 $89.4\%$ 的样本被迫扩充至规模不小于 2、过度覆盖至 $94.94\%$ 与 $97.29\%$，另一方面挤压了最高熵 20\% 样本层 \texttt{Entropy\_Q5} 的覆盖预算，使其四模型覆盖率降至 $74.57\%$ 至 $78.68\%$，欠覆盖缺口达 $11.3$ 至 $15.4$ 个百分点。
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../results/figures/fig3_saps_bottleneck_diagnosis.pdf}
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig3_saps_bottleneck_diagnosis.pdf}
 \caption{CIFAR-100（$\alpha=0.10$）上 SAPS 单元素坍缩率、双峰混淆子集规模及最高熵层欠覆盖诊断。}
 \label{fig:diag}
 \end{figure}
@@ -276,9 +283,16 @@ u \cdot \hat{\pi}_{(1)}(x), & o = 1, \\
 % ==================== 4. 视觉全景对比 ====================
 \section{视觉 11 方法全面对比与消融分析}
 
-表~\ref{tab:r4} 与图~\ref{fig:r4} 汇总了 4 种经典基线、3 种前沿路线与本文 4 种递进变体在 CIFAR-100 上统一 10 种子零泄漏协议的对比结果，显著性检验均采用配对 Wilcoxon Signed-Rank Test（Wilcoxon 符号秩检验）。
+表~\ref{tab:r4} 与图~\ref{fig:ablation}、图~\ref{fig:r4} 汇总了 4 种经典基线、3 种前沿路线与本文 4 种递进变体在 CIFAR-100 上统一 10 种子零泄漏协议的对比结果，显著性检验均采用配对 Wilcoxon Signed-Rank Test（Wilcoxon 符号秩检验）。
 
-\begin{table}[htbp]
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig4_mea_saps_ablation_pareto.pdf}
+\caption{消融组件贡献分解及效率—条件覆盖帕累托前沿演化轨迹。}
+\label{fig:ablation}
+\end{figure}
+
+\begin{table}[!t]
 \centering
 \caption{11 种共形预测方法在 CIFAR-100 上的四模型平均性能对比（10 种子均值；加粗为不含 LAC 与 APS 的排序类方法在各列的最优值）}
 \label{tab:r4}
@@ -317,9 +331,9 @@ $\bm{\alpha}$ & \textbf{方法} & \textbf{Cov} & \textbf{APSS} & \textbf{ESCV} &
 \end{tabular}}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../results/figures/fig7_deep_research_multi_route_benchmark.pdf}
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig7_deep_research_multi_route_benchmark.pdf}
 \caption{11 种方法在 CIFAR-100 四主干网络上的多路线基准对比。}
 \label{fig:r4}
 \end{figure}
@@ -328,7 +342,7 @@ $\bm{\alpha}$ & \textbf{方法} & \textbf{Cov} & \textbf{APSS} & \textbf{ESCV} &
 
 结合前端温度缩放后，单独使用 ConfTS-SAPS 虽然在平均 $T^*=1.65$ 下把 APSS 压低至 $2.735$，却令 ESCV 反弹 $13.4\%$，其中 VGG-16-BN 显著恶化至 $0.2279$，$p=0.0020$。与之不同，ConfTS-RC-MEA-SAPS 在 $\alpha=0.10$ 下于全部 4 个主干上取得 APSS 与 $\text{HC}_{\text{sing}}$ 的双项显著改善，$p\le 0.0195$，平均 APSS 为 $2.730$，低于 RAPS，$\text{HC}_{\text{sing}}$ 升至 $60.3\%$；在 $\alpha=0.05$ 下更以 $5.621$ 的 APSS 低于含 LAC 与 RAPS 在内的全部 11 种方法，ESCV 降至 $0.1188$，较 SAPS 降 $13.6\%$，$\text{HC}_{\text{sing}}$ 恢复至 $29.6\%$，达到原版的 $4.45$ 倍。
 
-逐模型分析还揭示了 Entmax-SAPS 对模型初始校准度的强敏感性。在过自信的 VGG-16-BN 与 ResNet-56 上，Entmax-SAPS 将错分样本的真实次优标签提前置零，导致 APSS 分别退化至 $4.339$ 与 $3.421$；但在初始校准较好的 RepVGG-A2 上，它却取得了 $2.026$ 的 APSS、$0.1820$ 的 ESCV 与 $99.2\%$ 的 $\text{HC}_{\text{sing}}$，三项相对 SAPS 均满足 $p=0.0020$。相比之下，RC-MEA-SAPS 系列在不同校准区间内表现更稳健。Clustered-SAPS 则在 $\alpha=0.10$ 下获得了排位类方法中最低的 ESCV $0.1948$ 与 SSCV $0.1340$，但代价是 APSS 增至 $3.033$。
+逐模型分析还揭示了 Entmax-SAPS 对模型初始校准度的强敏感性。在过自信的 VGG-16-BN 与 ResNet-56 上，Entmax-SAPS 将错分样本的真实次优标签提前置零，导致 APSS 分别退化至 $4.339$ 与 $3.421$；但在初始校准较好的 RepVGG-A2 上，它却取得了 $2.026$ 的 APSS、$0.1820$ 的 ESCV 与 $99.2\%$ 的 $\text{HC}_{\text{sing}}$，三项相对 SAPS 均满足 $p=0.0020$。相比之下，本文方法在不同校准区间内均保持稳定增益：在 $\alpha=0.10$ 下，ConfTS-RC-MEA-SAPS 将 ResNet-56 与 VGG-16-BN 的 APSS 分别从 $3.142$、$3.661$ 降至 $2.956$、$3.337$，同时将 $\text{HC}_{\text{sing}}$ 从 $10.6\%$、$3.1\%$ 提升至 $59.8\%$、$28.5\%$，$p\le 0.0039$；在 MobileNetV2 上将 APSS 压低至 $2.494$，$p=0.0020$，而 RC-MEA-SAPS 则将 ESCV 从 $0.2466$ 降至 $0.2214$ 并将 $\text{HC}_{\text{sing}}$ 从 $48.8\%$ 提至 $75.3\%$，$p=0.0371$。Clustered-SAPS 则在 $\alpha=0.10$ 下获得了排位类方法中最低的 ESCV $0.1948$ 与 SSCV $0.1340$，但代价是 APSS 增至 $3.033$。
 
 % ==================== 5. 语音识别跨领域拓展 ====================
 \section{跨领域拓展：大词表语音识别候选词集剪枝}
@@ -337,7 +351,7 @@ $\bm{\alpha}$ & \textbf{方法} & \textbf{Cov} & \textbf{APSS} & \textbf{ESCV} &
 
 为避免同话语相邻解码步自相关破坏可交换性，我们从真实 LibriSpeech dev-clean\upcite{panayotov2015librispeech}中按话语 ID 确定性选取 $N=2{,}500$ 条含至少 3 个词法 BPE 词元的独立话语，每条话语仅抽取 1 个固定词法解码位置提取完整 51,864 维教师强制 Logits。实验涵盖 4 组声学条件：干净语音下的 Whisper-Tiny 与 Whisper-Base，以及按精确信号功率注入高斯白噪声构造的 Signal-to-Noise Ratio（信噪比，SNR）$10\text{ dB}$ 与 $5\text{ dB}$ 两组含噪 Whisper-Base 设置。4 组设置共享位级一致的解码位置，在 10 种子下互斥划分为 \texttt{500/1000/1000}。我们开发了保留完整 $51{,}864$ 词元的 FP64 秩空间 CUDA 精确求解器 \texttt{large\_vocab\_solver.py}，经 30 项单元测试验证全部 9 种方法与稠密 NumPy 的数值误差均小于 $10^{-12}$。实测 4 组设置的基础 Top-1 准确率与 ECE 分别为：Tiny Clean $87.24\%$ / $0.0140$、Base Clean $87.56\%$ / $0.0228$、SNR 10 dB $83.92\%$ / $0.0186$、SNR 5 dB $78.92\%$ / $0.0276$，初始校准远优于视觉 CNN。表~\ref{tab:asr} 与图~\ref{fig:asr} 汇总了匹配声学环境与未重新校准的跨信噪比声学漂移结果。
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \caption{Whisper 大词表（$K=51{,}864$）匹配声学环境与跨信噪比漂移共形剪枝结果（10 种子均值；$^*$ 表示相对 SAPS 达 $p<0.05$；加粗为排序类方法各组最优值）}
 \label{tab:asr}
@@ -378,9 +392,9 @@ $\bm{\alpha}$ & \textbf{方法} & \textbf{Cov} & \textbf{APSS} & \textbf{ESCV} &
 \end{tabular}}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../../results/figures/fig6_speech_asr_extension.pdf}
+\includegraphics[width=0.95\textwidth]{../../results/figures/fig6_speech_asr_extension.pdf}
 \caption{Whisper 大词表共形候选词集剪枝对比：（a）多声学条件 APSS；（b）效率与条件覆盖权衡；（c）跨信噪比声学漂移覆盖衰减轨迹。}
 \label{fig:asr}
 \end{figure}

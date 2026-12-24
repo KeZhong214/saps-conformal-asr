@@ -6,7 +6,7 @@
 
 | 角色与模型 | 会话标识（Conversation ID） | 脱敏日志文件 | 记录行数 |
 | :--- | :--- | :--- | :---: |
-| Main Orchestrator (Gemini Carbon High) | `c8de1252-60c1-429b-870f-7afcd8a78acb` | `main_carbon_orchestrator_sanitized.jsonl` | 825 |
+| Main Orchestrator (Gemini Carbon High) | `c8de1252-60c1-429b-870f-7afcd8a78acb` | `main_carbon_orchestrator_sanitized.jsonl` | 910 |
 | Experimenter Subagent (Gemini Helium High) | `943b93e3-e1eb-487e-bc17-7f9ffdef8d91` | `subagent_helium_experimenter_sanitized.jsonl` | 368 |
 | Scientific Auditor Subagent (Gemini Carbon High) | `549959ef-e870-459b-b1ea-557fab34f5a1` | `subagent_carbon_auditor_sanitized.jsonl` | 245 |
 
@@ -22,8 +22,8 @@
 ## 三、各会话脱敏摘要统计
 
 ### Main Orchestrator (Gemini Carbon High)
-- 脱敏文件：`main_carbon_orchestrator_sanitized.jsonl`（共 `825` 条 JSONL 记录）
-- 记录分布：`CHECKPOINT`: 4, `ERROR_MESSAGE`: 3, `GENERIC`: 548, `PLANNER_RESPONSE`: 205, `SYSTEM_MESSAGE`: 57, `USER_INPUT`: 8
+- 脱敏文件：`main_carbon_orchestrator_sanitized.jsonl`（共 `910` 条 JSONL 记录）
+- 记录分布：`CHECKPOINT`: 4, `ERROR_MESSAGE`: 5, `GENERIC`: 604, `PLANNER_RESPONSE`: 225, `SYSTEM_MESSAGE`: 63, `USER_INPUT`: 9
 
 ### Experimenter Subagent (Gemini Helium High)
 - 脱敏文件：`subagent_helium_experimenter_sanitized.jsonl`（共 `368` 条 JSONL 记录）

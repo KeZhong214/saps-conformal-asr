@@ -3,6 +3,8 @@
 - **GitHub 开源仓库**：<https://github.com/KeZhong214/saps-conformal-asr>
 - **课程名称**：《机器学习》课程期末研究报告
 - **学生姓名**：周航北（学号：`2026286560251`）
+- **所属学院**：前沿交叉学科研究院
+- **任课教师**：袁成
 - **核心复现论文（CCF-A）**：Jianguo Huang, Huajun Xi, Linjun Zhang, Huaxiu Yao, Yue Qiu, Hongxin Wei. *Conformal Prediction for Deep Classifier via Label Ranking* (**SAPS**), **ICML 2024**, PMLR 235: 20331–20347.
 
 ---
@@ -61,7 +63,7 @@ saps-conformal-asr/
 ### 2. 纸质精简版报告（`reports/print_10pages/`，严格 $\le 10$ 页正文）
 - **XeLaTeX 随堂打印 PDF（1 页独立无页码封面 + 10 页正文与参考文献，共 11 页，零溢出）**：
   `reports/print_10pages/机器学习期末报告_纸质精简版_周航北_2026286560251.pdf`
-- **配套精简 Word 版（332 个原生 OMML 公式、6 张插图、6 张三线表）**：
+- **配套精简 Word 版（351 个原生 OMML 公式、7 张插图、6 张三线表）**：
   `reports/print_10pages/机器学习期末报告_纸质精简版_周航北_2026286560251.docx`
 - **源文件**：`report_print_10p.tex`、`report_print_10p.md`、`references.bib`
 
