@@ -254,6 +254,7 @@ def _prepend_cover_page(
     header_text: str,
     compact: bool = False,
     github_url: str = "https://github.com/KeZhong214/saps-conformal-asr",
+    clean_cover: bool = False,
 ) -> None:
     """Insert a standalone academic cover page before the Pandoc-converted body."""
     body = doc._body._body
@@ -280,8 +281,11 @@ def _prepend_cover_page(
         _set_run_font(r, east_asia=east_asia, ascii_font="Times New Roman", size_pt=size_pt, bold=bold, color_rgb=color_rgb)
         return p
 
-    add_centered_p("《机器学习》课程期末研究报告", size_pt=16, bold=True, east_asia="黑体", space_before=48, space_after=8, color_rgb=(30, 58, 138))
-    add_centered_p(version_tag, size_pt=11, bold=False, east_asia="楷体", space_before=0, space_after=36, color_rgb=(75, 85, 99))
+    if clean_cover:
+        add_centered_p("《机器学习》课程期末研究报告", size_pt=16, bold=True, east_asia="黑体", space_before=56, space_after=44, color_rgb=(30, 58, 138))
+    else:
+        add_centered_p("《机器学习》课程期末研究报告", size_pt=16, bold=True, east_asia="黑体", space_before=48, space_after=8, color_rgb=(30, 58, 138))
+        add_centered_p(version_tag, size_pt=11, bold=False, east_asia="楷体", space_before=0, space_after=36, color_rgb=(75, 85, 99))
 
     # Top horizontal accent bar via single-cell table
     bar = cover_doc.add_table(rows=1, cols=1)
@@ -309,27 +313,32 @@ def _prepend_cover_page(
         right=None,
     )
 
-    add_centered_p(
-        "阅读与复现原论文：Jianguo Huang, Huajun Xi, Linjun Zhang, Huaxiu Yao, Yue Qiu, Hongxin Wei\n"
-        "\"Conformal Prediction for Deep Classifier via Label Ranking\" (ICML 2024, CCF-A)",
-        size_pt=10.5,
-        bold=False,
-        east_asia="宋体",
-        space_before=24,
-        space_after=8,
-        color_rgb=(55, 65, 81),
-    )
-
-    if github_url:
+    if clean_cover:
+        spacer = cover_doc.add_paragraph()
+        spacer.paragraph_format.space_before = Pt(72)
+        spacer.paragraph_format.space_after = Pt(0)
+    else:
         add_centered_p(
-            f"开源代码与复现仓库：{github_url}",
-            size_pt=10.0,
+            "阅读与复现原论文：Jianguo Huang, Huajun Xi, Linjun Zhang, Huaxiu Yao, Yue Qiu, Hongxin Wei\n"
+            "\"Conformal Prediction for Deep Classifier via Label Ranking\" (ICML 2024, CCF-A)",
+            size_pt=10.5,
             bold=False,
             east_asia="宋体",
-            space_before=0,
-            space_after=40,
-            color_rgb=(30, 58, 138),
+            space_before=24,
+            space_after=8,
+            color_rgb=(55, 65, 81),
         )
+
+        if github_url:
+            add_centered_p(
+                f"开源代码与复现仓库：{github_url}",
+                size_pt=10.0,
+                bold=False,
+                east_asia="宋体",
+                space_before=0,
+                space_after=40,
+                color_rgb=(30, 58, 138),
+            )
 
     meta_rows = [
         ("课程名称", "机器学习"),
@@ -593,6 +602,7 @@ def build_docx(
     min_images: int = 4,
     min_tables: int = 4,
     github_url: str = "https://github.com/KeZhong214/saps-conformal-asr",
+    clean_cover: bool = False,
 ) -> dict[str, Any]:
     out_docx.parent.mkdir(parents=True, exist_ok=True)
     res_path = ";".join(str(p.resolve()) for p in resource_dirs)
@@ -618,6 +628,7 @@ def build_docx(
             header_text=header_text,
             compact=compact,
             github_url=github_url,
+            clean_cover=clean_cover,
         )
         doc.save(str(out_docx))
 
@@ -642,6 +653,7 @@ def main() -> int:
     parser.add_argument("--min-images", type=int, default=4)
     parser.add_argument("--min-tables", type=int, default=4)
     parser.add_argument("--github-url", type=str, default="https://github.com/KeZhong214/saps-conformal-asr")
+    parser.add_argument("--clean-cover", action="store_true")
     args = parser.parse_args()
 
     res_dirs = list(args.resource_dir) or [args.md.parent]
@@ -658,6 +670,7 @@ def main() -> int:
         min_images=args.min_images,
         min_tables=args.min_tables,
         github_url=args.github_url,
+        clean_cover=args.clean_cover,
     )
     return 0
 
